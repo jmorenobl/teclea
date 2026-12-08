@@ -111,6 +111,10 @@
     ".npmrc"
   ],
   "conventions": {
-    "text": "- Código, identificadores, comentarios y mensajes de error, en inglés. Los códigos de error del dominio son los de los escenarios, tal cual (en español: `NIVEL_CERRADO`); la interfaz los traduce.\n- TypeScript estricto: sin `any`, sin aserciones no nulas (`!`) ni `as` para callar al compilador, sin supresiones.\n- La lógica del juego no produce textos para el usuario: devuelve datos y códigos; la interfaz los traduce (español e inglés).\n- Datos de menores, los mínimos: de un niño solo se guardan alias y avatar; nunca nombre real, correo ni fecha de nacimiento."
+    "text": "- Código, identificadores, comentarios y mensajes de error, en inglés. Los códigos de error del dominio son los de los escenarios, tal cual (en español: `NIVEL_CERRADO`); la interfaz los traduce.\n- TypeScript estricto: sin `any`, sin aserciones no nulas (`!`) ni `as` para callar al compilador, sin supresiones.\n- La lógica del juego no produce textos para el usuario: devuelve datos y códigos; la interfaz los traduce (español e inglés).\n- Datos de menores, los mínimos: de un niño solo se guardan alias y avatar; nunca nombre real, correo ni fecha de nacimiento.",
+    "reviewed": {
+      "AGENTS.md": "09ce11e240a00e67fb8f0d770f37e2098b1b2225da77f79606e72b3a189fa952",
+      "CLAUDE.md": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    }
   }
 }
