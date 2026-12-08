@@ -3,3 +3,6 @@ node_modules
 .lictor/
 dist/
 .amplify/
+
+.secrets/
+/amplify.local.json

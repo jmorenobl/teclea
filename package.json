@@ -26,5 +26,10 @@
     "knip": "6.54.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "1.0.0",
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "@aws-sdk/credential-providers": "3.1187.0"
   }
 }

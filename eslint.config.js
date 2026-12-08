@@ -34,7 +34,9 @@ const PURE_CORE = {
 }
 
 export default tseslint.config(
-  { ignores: ['node_modules/', '.lictor/', '.amplify/', '.next/', 'dist/', 'coverage/', 'next-env.d.ts'] },
+  { ignores: ['node_modules/', '.lictor/', '.amplify/', '.next/', 'dist/', 'coverage/', 'next-env.d.ts',
+    // Generado por `aws amplifygen3 local gen-types` (scripts/gen-types.sh): §7, el código generado no cuenta.
+    'src/**/*.types.ts'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
