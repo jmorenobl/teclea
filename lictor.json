@@ -1,0 +1,65 @@
+{
+  "version": "0.1",
+  "profile": "generic@0.2",
+  "backend": {
+    "model": "claude-sonnet-5-5"
+  },
+  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts.",
+  "paths": {
+    "writable": ["src/game/"],
+    "driver": ["acceptance/"],
+    "protected": [
+      "features/",
+      "acceptance/",
+      "lictor.json",
+      "package.json",
+      "package-lock.json",
+      ".npmrc",
+      ".node-version",
+      "tsconfig.json",
+      "eslint.config.js"
+    ]
+  },
+  "code_paths": ["src/game/"],
+  "code_exclude": ["*.spec.ts"],
+  "acceptance": {
+    "run": "node --test --test-reporter=junit --test-reporter-destination={out}",
+    "failure_exit_codes": [1],
+    "agent_select": "'--test-name-pattern=^{scenario} '",
+    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
+  },
+  "controls": [
+    {
+      "id": "types",
+      "level": "L1",
+      "report": "exit-code",
+      "run": "sh -c 'ln -sfn \"$LNM\" node_modules && exec node_modules/.bin/tsc -p .'"
+    },
+    {
+      "id": "lint",
+      "level": "L1",
+      "driver": false,
+      "report": "exit-code",
+      "run": "sh -c 'ln -sfn \"$LNM\" node_modules && exec node_modules/.bin/eslint .'"
+    },
+    {
+      "id": "unit",
+      "level": "L2",
+      "report": "junit",
+      "run": "node --test --test-reporter=junit --test-reporter-destination={out} 'src/**/*.spec.ts'"
+    }
+  ],
+  "verification": {
+    "prepare": "sh -c 'npm ci --ignore-scripts && mkdir -p {env_dir} && mv node_modules {env_dir}/node_modules'",
+    "env": {
+      "LNM": "{env_dir}/node_modules"
+    }
+  },
+  "agent_tools": ["Bash(node --test:*)"],
+  "banned_patterns": [
+    "\\.(skip|only)\\(",
+    "@ts-(ignore|nocheck|expect-error)",
+    "eslint-disable"
+  ],
+  "forbidden_paths": ["package.json", "package-lock.json", ".npmrc"]
+}
