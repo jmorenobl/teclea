@@ -1,4 +1,5 @@
 # language: es
+@F-PRO @tipo:flujo
 Característica: Progreso por niveles y mundos
   Seis mundos; cada uno con tres niveles y un jefe, que se supera como un nivel.
   El nivel siguiente se abre al superar el anterior; el jefe, al superar los tres

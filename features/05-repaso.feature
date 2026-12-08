@@ -1,4 +1,5 @@
 # language: es
+@F-REP @tipo:flujo
 Característica: Repaso de las teclas débiles
   Por perfil se cuentan, de cada carácter, aciertos y fallos; un fallo cuenta para el
   carácter que tocaba escribir. Una tecla es débil con al menos 10 intentos y menos

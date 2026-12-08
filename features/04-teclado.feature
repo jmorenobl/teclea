@@ -1,4 +1,5 @@
 # language: es
+@F-TEC @tipo:flujo
 Característica: Teclas y dedos de cada carácter
   Teclado español (ISO). Para cada carácter, las teclas físicas (event.code) que lo
   escriben, en el orden en que se pulsan, y el dedo de cada una: I1 a I5 la mano

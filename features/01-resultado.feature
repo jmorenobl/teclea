@@ -1,4 +1,5 @@
 # language: es
+@F-RES @tipo:flujo
 Característica: Resultado de una partida
   La precisión cuenta todos los intentos. Los umbrales se comparan sin redondear;
   la precisión que se muestra es el porcentaje entero, redondeado hacia abajo.

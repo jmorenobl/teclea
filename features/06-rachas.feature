@@ -1,4 +1,5 @@
 # language: es
+@F-RAC @tipo:flujo
 Característica: Rachas
   Racha de aciertos: aciertos seguidos en la partida; un fallo la corta y las teclas
   que no cuentan no la tocan. Con 10 o más, el personaje va en turbo.

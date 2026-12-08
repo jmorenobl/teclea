@@ -1,4 +1,5 @@
 # language: es
+@F-PUL @tipo:flujo
 Característica: Pulsaciones
   Se valida el carácter escrito (event.key del navegador). La tilde y la diéresis son
   teclas muertas: llega "Dead" y después el carácter compuesto; lo que llega tras una

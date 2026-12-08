@@ -1,4 +1,5 @@
 # language: es
+@F-SES @tipo:flujo
 Característica: Límite diario de práctica
   El adulto puede fijar un máximo de minutos al día; sin él, no hay límite. Cuenta
   lo jugado hoy (fecha local). Al llegar al límite no se empieza otra partida y el
