@@ -1,6 +1,6 @@
 # Escenarios de familia, perfiles, panel y demostración (borrador)
 
-Borrador de 2026-12-08, **aprobado tal cual por la persona el mismo día**. **No están en `features/` a propósito:** `features/` es acumulativo y el run de la lógica del juego intentaría construirlos sin el SDK ni el backend local. Pasan a `features/08-familia.feature`, `09-panel.feature` y `10-demo.feature` cuando el run del juego esté integrado y la aceptación sepa arrancar el backend (ver «Fricciones», F7 y F8, en `docs/harness-diario.md`).
+Borrador de 2026-12-08, **aprobado tal cual por la persona el mismo día**. **Desde el 2026-12-09 viven en `features/08-familia.feature`, `09-panel.feature` y `10-demo.feature`**, que son el contrato: este fichero queda por las decisiones y las cuentas que sostienen los valores.
 
 Decisiones tomadas para este bloque (2026-12-08):
 
