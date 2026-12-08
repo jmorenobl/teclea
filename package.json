@@ -11,12 +11,19 @@
     "typecheck": "tsc -p .",
     "lint": "eslint .",
     "test": "node --test",
-    "test:unit": "node --test 'src/**/*.spec.ts'"
+    "test:unit": "node --test 'src/**/*.spec.ts'",
+    "check:boundaries": "depcruise . --config .dependency-cruiser.json",
+    "check:deadcode": "knip",
+    "check:audit": "npm audit --audit-level=high",
+    "check:secrets": "gitleaks dir . --redact --no-banner --log-level warn"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.4",
+    "dependency-cruiser": "18.9.1",
     "eslint": "10.16.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "knip": "6.54.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0"
   }

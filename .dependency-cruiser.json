@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/sverweij/dependency-cruiser/main/src/schema/configuration.schema.json",
+  "forbidden": [
+    {
+      "name": "game-core-is-pure",
+      "comment": "src/game/ es el núcleo puro: no importa nada de fuera de src/game/ (ni node:*, ni paquetes, ni red, ni base de datos). Sus tests unitarios (*.spec.ts) sí importan node:test.",
+      "severity": "error",
+      "from": {
+        "path": "^src/game/",
+        "pathNot": "\\.spec\\.ts$"
+      },
+      "to": {
+        "pathNot": "^src/game/"
+      }
+    },
+    {
+      "name": "ui-never-imports-data",
+      "comment": "La interfaz de cliente (src/ui/) importa el núcleo y nunca la base: ni el SDK del backend ni el código de servidor (src/server/).",
+      "severity": "error",
+      "from": {
+        "path": "^src/ui/"
+      },
+      "to": {
+        "path": "(^src/server/|@aws-amplifygen3/|^node_modules/@aws-amplifygen3/)"
+      }
+    },
+    {
+      "name": "no-circular",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "circular": true
+      }
+    },
+    {
+      "name": "not-to-unresolvable",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "couldNotResolve": true
+      }
+    }
+  ],
+  "options": {
+    "exclude": {
+      "path": "^(node_modules|\\.lictor|\\.next|\\.amplify|dist|coverage|test-results|playwright-report)/"
+    },
+    "doNotFollow": {
+      "path": "node_modules"
+    },
+    "tsPreCompilationDeps": true,
+    "tsConfig": {
+      "fileName": "tsconfig.json"
+    },
+    "enhancedResolveOptions": {
+      "exportsFields": [
+        "exports"
+      ],
+      "conditionNames": [
+        "import",
+        "require",
+        "node",
+        "default",
+        "types"
+      ]
+    }
+  }
+}

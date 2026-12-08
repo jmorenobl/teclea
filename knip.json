@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["acceptance/**/*.test.ts", "src/**/*.spec.ts"],
+  "project": ["src/**/*.ts", "acceptance/**/*.ts"],
+  "ignoreBinaries": ["gitleaks"]
+}

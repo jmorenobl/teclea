@@ -1,8 +1,38 @@
 import js from '@eslint/js'
+import sonarjs from 'eslint-plugin-sonarjs'
 import tseslint from 'typescript-eslint'
 
+// Límites del §7 del diseño del arnés (docs/fuentes/universal-stack-harness…).
+// Cambiarlos requiere la aprobación de la persona.
+const LIMITS = {
+  'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
+  'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
+  'sonarjs/cognitive-complexity': ['error', 15],
+  'max-params': ['error', 4],
+  'max-depth': ['error', 3],
+}
+
+// El núcleo del juego no lee el reloj ni el azar ni toca el entorno: entran como parámetros.
+const PURE_CORE = {
+  'no-restricted-globals': [
+    'error',
+    ...['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'fetch', 'process', 'globalThis', 'setTimeout', 'setInterval', 'performance', 'crypto'].map(
+      (name) => ({ name, message: 'src/game/ es puro: recibe lo que necesita como parámetro.' }),
+    ),
+  ],
+  'no-restricted-properties': [
+    'error',
+    { object: 'Math', property: 'random', message: 'El azar entra como parámetro.' },
+    { object: 'Date', property: 'now', message: 'El tiempo entra como parámetro.' },
+  ],
+  'no-restricted-syntax': [
+    'error',
+    { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: 'El tiempo entra como parámetro.' },
+  ],
+}
+
 export default tseslint.config(
-  { ignores: ['node_modules/', '.lictor/', '.amplify/', 'dist/'] },
+  { ignores: ['node_modules/', '.lictor/', '.amplify/', '.next/', 'dist/', 'coverage/', 'next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -11,7 +41,25 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.js'],
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { sonarjs },
+    rules: LIMITS,
+  },
+  {
+    // Tests unitarios: 500 líneas por fichero y funciones sin límite (§7, provisional).
+    files: ['src/**/*.spec.{ts,tsx}'],
+    rules: {
+      'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': 'off',
+    },
+  },
+  {
+    files: ['src/game/**/*.ts'],
+    ignores: ['src/game/**/*.spec.ts'],
+    rules: PURE_CORE,
+  },
+  {
+    files: ['**/*.{js,cjs,mjs}'],
     ...tseslint.configs.disableTypeChecked,
   },
 )
