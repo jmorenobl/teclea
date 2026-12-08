@@ -17,6 +17,7 @@ Nace para una usuaria real: la hija de la persona, de 9 años, en 4.º de primar
 | `docs/PRD.md` | Qué se construye, para quién, con qué reglas y qué queda fuera |
 | `docs/hackathon.md` | Lo que se sabe del concurso: bases, categorías, criterios, qué se entrega, fechas |
 | `docs/amplify.md` | El nuevo Amplify: límites del plan Basic, pausa del backend, frameworks, Postgres y autenticación desde el código y en local |
+| `docs/escenarios-familia.md` | Borrador de los escenarios de familia, panel y demostración: pasan a `features/` en su propio run |
 | `docs/prompt-inicio.md` | El prompt para arrancar la primera sesión de trabajo |
 | `docs/arnes-en-lictor.md` | Qué del arnés universal ya hace Lictor, qué falta y cómo se prueba aquí |
 | `docs/harness-diario.md` | El diario de montar el arnés (se crea al empezar): materia prima para llevarlo a Lictor |

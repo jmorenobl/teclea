@@ -4,10 +4,14 @@
   "backend": {
     "model": "claude-sonnet-5-5"
   },
-  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts.",
+  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts. En las tablas de los escenarios, \" \" es un espacio. Las teclas y los dedos de una celda van separados por un espacio.",
   "paths": {
-    "writable": ["src/game/"],
-    "driver": ["acceptance/"],
+    "writable": [
+      "src/game/"
+    ],
+    "driver": [
+      "acceptance/"
+    ],
     "protected": [
       "features/",
       "acceptance/",
@@ -20,11 +24,17 @@
       "eslint.config.js"
     ]
   },
-  "code_paths": ["src/game/"],
-  "code_exclude": ["*.spec.ts"],
+  "code_paths": [
+    "src/game/"
+  ],
+  "code_exclude": [
+    "*.spec.ts"
+  ],
   "acceptance": {
     "run": "node --test --test-reporter=junit --test-reporter-destination={out}",
-    "failure_exit_codes": [1],
+    "failure_exit_codes": [
+      1
+    ],
     "agent_select": "'--test-name-pattern=^{scenario} '",
     "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
   },
@@ -46,7 +56,10 @@
       "id": "unit",
       "level": "L2",
       "report": "junit",
-      "run": "node --test --test-reporter=junit --test-reporter-destination={out} 'src/**/*.spec.ts'"
+      "run": "node --test --test-reporter=junit --test-reporter-destination={out} 'src/**/*.spec.ts'",
+      "empty_exit_codes": [
+        0
+      ]
     }
   ],
   "verification": {
@@ -55,11 +68,20 @@
       "LNM": "{env_dir}/node_modules"
     }
   },
-  "agent_tools": ["Bash(node --test:*)"],
+  "agent_tools": [
+    "Bash(node --test:*)"
+  ],
   "banned_patterns": [
     "\\.(skip|only)\\(",
     "@ts-(ignore|nocheck|expect-error)",
     "eslint-disable"
   ],
-  "forbidden_paths": ["package.json", "package-lock.json", ".npmrc"]
+  "forbidden_paths": [
+    "package.json",
+    "package-lock.json",
+    ".npmrc"
+  ],
+  "conventions": {
+    "text": "- Código, identificadores, comentarios y mensajes de error, en inglés. Los códigos de error del dominio son los de los escenarios, tal cual (en español: `NIVEL_CERRADO`); la interfaz los traduce.\n- TypeScript estricto: sin `any`, sin aserciones no nulas (`!`) ni `as` para callar al compilador, sin supresiones.\n- La lógica del juego no produce textos para el usuario: devuelve datos y códigos; la interfaz los traduce (español e inglés).\n- Datos de menores, los mínimos: de un niño solo se guardan alias y avatar; nunca nombre real, correo ni fecha de nacimiento."
+  }
 }
