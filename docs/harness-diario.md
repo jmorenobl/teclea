@@ -26,6 +26,33 @@ Versiones: Lictor 0.30.0 (perfil `generic@0.2`, alfa), Node 24.23.0 (fnm; el de 
 
 - La verificación hereda solo `PATH` y `TMPDIR`, y las órdenes del agente, el entorno de quien lanza Lictor: **el Node que esté primero en el `PATH` al lanzar `lictor run`**. En esta máquina, el 26 por defecto. Nada en el perfil fija la versión.
 
+## 2026-12-09 — Fase 0: completar el arnés
+
+Lo que pedía el prompt de inicio y faltaba. Herramientas elegidas con los criterios del §4 del diseño (madurez, determinismo con versión exacta, velocidad, menos herramientas), cada una con su versión vigente en npm el 2026-12-09.
+
+| Capacidad (§4) | Herramienta | Control de `lictor.json` | Cuándo |
+|:--|:--|:--|:--|
+| 1. Lint | ESLint 10 + typescript-eslint (`strictTypeChecked`) | `lint` (`driver: false`) | Cada intento |
+| 2. Complejidad y tamaño (§7) | Reglas nativas de ESLint: `max-lines` 250 (500 en `*.spec.ts`), `max-lines-per-function` 50 (sin límite en tests), `max-params` 4, `max-depth` 3; complejidad cognitiva 15 con `eslint-plugin-sonarjs` 4.2.3 (ESLint solo trae la ciclomática) | `lint` | Cada intento |
+| 3. Tipos | `tsc --strict` y más | `types` | Cada intento |
+| 4. Código muerto y dependencias sin usar | knip 6.54.0 | `deadcode` (`driver: false`: los stubs pueden dejar tipos exportados sin usar) | Cada intento |
+| 5. Fronteras de imports (§6) | dependency-cruiser 18.9.1: `src/game/` no importa nada de fuera (salvo sus `*.spec.ts`, que importan `node:test`); `src/ui/` no importa `src/server/` ni el SDK; sin ciclos ni imports sin resolver | `boundaries` | Cada intento |
+| 6. Unitarios | `node:test` (`*.spec.ts`) | `unit` | Cada intento |
+| 7. Integración con Postgres real | Backend local de Amplify en Docker | Fase 2 | — |
+| 8. Smoke | Playwright | Fase 3 | — |
+| 9. Auditoría y secretos | `npm audit --audit-level=high`; gitleaks 8.30.1 (binario de la máquina) | `audit`, `secrets` | `lictor check` (el agente no puede cambiar dependencias) |
+
+Además, en `src/game/` ESLint prohíbe `Date.now`, `new Date()`, `Math.random` y los globales del entorno (`window`, `fetch`, `process`…): el reloj y el azar no se importan en JS, son globales, y dependency-cruiser no los ve.
+
+Decisiones y cosas que no encajan con el diseño:
+
+- **`acceptance/` queda fuera de los límites de tamaño.** Es el driver, código que escribe y sella Lictor (el §7 excluye el código generado). Si el driver pasara de 500 líneas, `lint` fallaría en cada intento y el agente no puede tocarlo.
+- **dependency-cruiser se lanza sobre `.`, no sobre `src`:** sin `src/` en `HEAD` (aún no hay código) falla con «Can't open 'src'», como el TS18003 de F2. Excluye `node_modules`, `.lictor`, `.next`, `.amplify`, `dist` y los informes.
+- **Sin `HARNESS.md` ni `verify-fast/pr/full`:** las puertas son `stage: attempt` (cada intento) y `lictor check`; el manifiesto se reparte entre `lictor.json`, este diario y los scripts `check:*` de `package.json`, como ya apuntaba `docs/arnes-en-lictor.md`. Presupuestos de tiempo: no calibrados (Lictor mide la duración pero no falla por ella). En `HEAD` vacío, `lictor check`: 0,4 s `types`, 0,7 s `lint`, 0,3 s `boundaries`, 0,2 s `deadcode`, 0,4 s `audit`, 0,3 s `secrets`.
+- **Capa 4 de la protección (§10):** `paths.protected` incluye ahora `knip.json` y `.dependency-cruiser.json`.
+
+Criterio de salida: `lictor doctor` sin ✗ y `lictor check` en verde en `HEAD` (1b07dc2). Hubo que añadir JSDoc `@type {import('eslint').Linter.RulesRecord}` a las reglas de `eslint.config.js`, porque `checkJs` lo tipa. Y un tercer commit para `lictor conventions --reviewed` (F9).
+
 ## Fricciones con Lictor
 
 Lo que costó, confundió o hubo que averiguar fuera de la skill, para mejorar Lictor. Cada una: qué pasó, cómo se salió y qué propondría. Se añaden según aparecen.
