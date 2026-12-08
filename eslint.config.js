@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint'
 
 // Límites del §7 del diseño del arnés (docs/fuentes/universal-stack-harness…).
 // Cambiarlos requiere la aprobación de la persona.
+/** @type {import('eslint').Linter.RulesRecord} */
 const LIMITS = {
   'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
   'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
@@ -13,6 +14,7 @@ const LIMITS = {
 }
 
 // El núcleo del juego no lee el reloj ni el azar ni toca el entorno: entran como parámetros.
+/** @type {import('eslint').Linter.RulesRecord} */
 const PURE_CORE = {
   'no-restricted-globals': [
     'error',
