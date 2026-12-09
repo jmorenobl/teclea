@@ -1,6 +1,7 @@
 // Use cases of a family's profiles: the adult creates, lists, deletes and limits them.
 import { validateProfile } from '../game/profile.ts'
 import type { Backend } from './backend.ts'
+import { rejectWithoutSession } from './data-error.ts'
 import type { CreateProfileCode, FamilyData, NewProfile, Outcome, Profile, ReadCode } from './model.ts'
 
 /** How many profiles a family may have. */
@@ -16,23 +17,8 @@ interface ProfileRow {
   readonly daily_limit_minutes: number | null
 }
 
-interface DataError {
-  readonly code: string
-  readonly message: string
-}
-
 function toProfile(row: ProfileRow): Profile {
   return { id: row.id, alias: row.alias, avatar: row.avatar, dailyLimitMinutes: row.daily_limit_minutes }
-}
-
-/** Without a session the client is anon, which has no grant on the family's tables. */
-function isWithoutSession(error: DataError): boolean {
-  return error.code === '42501'
-}
-
-/** An error no domain code describes: the backend failed, not the request. */
-function unexpected(action: string, error: DataError): Error {
-  return new Error(`${action}: ${error.code} ${error.message}`)
 }
 
 /** Creates a profile in the signed-in adult's family, with their consent. */
@@ -40,10 +26,7 @@ export async function createProfile(backend: Backend, profile: NewProfile): Prom
   const valid = validateProfile(profile.alias, profile.avatar, profile.consentVersion)
   if (!valid.ok) return valid
   const existing = await backend.from('profiles').select('id', { count: 'exact', head: true })
-  if (existing.error !== null) {
-    if (isWithoutSession(existing.error)) return { ok: false, code: 'SIN_SESION' }
-    throw unexpected('counting the profiles', existing.error)
-  }
+  if (existing.error !== null) return rejectWithoutSession('counting the profiles', existing.error)
   if ((existing.count ?? 0) >= MAX_PROFILES) return { ok: false, code: 'LIMITE_PERFILES' }
   const { alias, avatar, consentVersion } = valid.value
   const inserted = await backend
@@ -52,9 +35,8 @@ export async function createProfile(backend: Backend, profile: NewProfile): Prom
     .select(PROFILE_COLUMNS)
     .single()
   if (inserted.error !== null) {
-    if (isWithoutSession(inserted.error)) return { ok: false, code: 'SIN_SESION' }
     if (inserted.error.code === 'WRITE_CONFLICT') return { ok: false, code: 'ALIAS_REPETIDO' }
-    throw unexpected('creating the profile', inserted.error)
+    return rejectWithoutSession('creating the profile', inserted.error)
   }
   return { ok: true, value: toProfile(inserted.data) }
 }
@@ -62,10 +44,7 @@ export async function createProfile(backend: Backend, profile: NewProfile): Prom
 /** The profiles of the signed-in adult's family. */
 export async function listProfiles(backend: Backend): Promise<Outcome<readonly Profile[], 'SIN_SESION'>> {
   const listed = await backend.from('profiles').select(PROFILE_COLUMNS).order('created_at').order('id')
-  if (listed.error !== null) {
-    if (isWithoutSession(listed.error)) return { ok: false, code: 'SIN_SESION' }
-    throw unexpected('listing the profiles', listed.error)
-  }
+  if (listed.error !== null) return rejectWithoutSession('listing the profiles', listed.error)
   return { ok: true, value: listed.data.map(toProfile) }
 }
 
