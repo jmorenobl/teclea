@@ -49,6 +49,14 @@ const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
   ['-', { code: 'Slash', finger: 'D5' }],
   ['ç', { code: 'Backslash', finger: 'D5' }],
   [' ', { code: 'Space', finger: 'D1' }],
+  ['¡', { code: 'Equal', finger: 'D5' }],
+])
+
+/** Symbols typed with Shift and a key, by the key pressed together with Shift. */
+const SHIFTED_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
+  ['¿', { code: 'Equal', finger: 'D5' }],
+  ['?', { code: 'Minus', finger: 'D5' }],
+  ['!', { code: 'Digit1', finger: 'I5' }],
 ])
 
 /** How a character is typed on the Spanish (ISO) keyboard. */
@@ -99,13 +107,10 @@ function accentedStrokes(char: string): readonly Stroke[] | undefined {
   return [...deadKey, ...letter]
 }
 
-/** A capital letter: Shift with the little finger of the other hand, then the letter. */
+/** A capital letter or a shifted symbol: Shift with the little finger of the other hand, then the key. */
 function capitalStrokes(char: string): readonly Stroke[] | undefined {
   const lower = char.toLowerCase()
-  if (lower === char) {
-    return undefined
-  }
-  const stroke = SINGLE_KEYS.get(lower)
+  const stroke = lower === char ? SHIFTED_KEYS.get(char) : SINGLE_KEYS.get(lower)
   if (stroke === undefined) {
     return undefined
   }

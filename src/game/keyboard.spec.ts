@@ -56,6 +56,27 @@ await test('only vowels take an accent', () => {
   assert.deepEqual(strokesFor('à'), { ok: false, code: 'CARACTER_SIN_TECLA' })
 })
 
+await test('a shifted symbol uses the Shift of the other hand first', () => {
+  assert.deepEqual(strokesFor('?'), {
+    ok: true,
+    strokes: [
+      { code: 'ShiftLeft', finger: 'I5' },
+      { code: 'Minus', finger: 'D5' },
+    ],
+  })
+  assert.deepEqual(strokesFor('!'), {
+    ok: true,
+    strokes: [
+      { code: 'ShiftRight', finger: 'D5' },
+      { code: 'Digit1', finger: 'I5' },
+    ],
+  })
+})
+
+await test('the opening exclamation mark is a single stroke', () => {
+  assert.deepEqual(strokesFor('¡'), { ok: true, strokes: [{ code: 'Equal', finger: 'D5' }] })
+})
+
 await test('a character without a key is rejected', () => {
   assert.deepEqual(strokesFor('×'), { ok: false, code: 'CARACTER_SIN_TECLA' })
 })
