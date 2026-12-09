@@ -27,8 +27,15 @@ export const START_CURSOR: TypingCursor = {
 
 const DEAD_KEY = 'Dead'
 
-/** Modifier keys: they only change what the next key writes, so they are not presses. */
-const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'])
+/**
+ * Control keys (modifiers, Tab, Enter, Escape, Backspace, arrows…) write no character, so they
+ * are not presses. The browser names them with a word, while a printable key is one character.
+ */
+const CONTROL_KEY = /^[A-Z][A-Za-z0-9]+$/u
+
+function isControlKey(key: string): boolean {
+  return key !== DEAD_KEY && CONTROL_KEY.test(key)
+}
 
 /** True when the key carries a diacritic, as a dead key composes it with the next letter. */
 function isComposed(key: string): boolean {
@@ -44,7 +51,7 @@ function matchesNext(text: string, cursor: TypingCursor, key: string): boolean {
 
 /** Moves the cursor over the text by one key press. */
 export function pressKey(text: string, cursor: TypingCursor, press: KeyPress): TypingCursor {
-  if (MODIFIER_KEYS.has(press.key)) {
+  if (isControlKey(press.key)) {
     return cursor
   }
   if (press.key === DEAD_KEY) {

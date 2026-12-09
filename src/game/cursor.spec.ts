@@ -21,3 +21,10 @@ await test('pressKey ignores a modifier key and keeps a pending dead key', () =>
   const cursor = pressKey('ü', dead, { key: 'Shift', capsLock: false })
   assert.deepEqual(cursor, dead)
 })
+
+await test('pressKey ignores named control keys but counts a capital letter', () => {
+  for (const key of ['Tab', 'Enter', 'Escape', 'Backspace', 'ArrowLeft', 'F5']) {
+    assert.deepEqual(pressKey('S', START_CURSOR, { key, capsLock: false }), START_CURSOR)
+  }
+  assert.equal(pressKey('S', START_CURSOR, { key: 'S', capsLock: false }).hits, 1)
+})
