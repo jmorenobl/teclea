@@ -1,9 +1,11 @@
 // The adult's panel of a profile: practice, accuracy and speed, hard keys and current level.
 import { dailyMinutes } from '../game/practice.ts'
+import { levelOn } from '../game/progress.ts'
 import { weakKeys } from '../game/review.ts'
 import { weeklyStats } from '../game/weekly.ts'
 import type { Backend } from './backend.ts'
 import type { DayMinutes, DayRange, Outcome, ReadCode, WeekStats } from './model.ts'
+import { passedLevels } from './play.ts'
 import { readProfileGames } from './profile-games.ts'
 import { readProfileTallies } from './profile-tallies.ts'
 
@@ -29,6 +31,8 @@ export async function hardestKeys(backend: Backend, profileId: string): Promise<
 }
 
 /** The level the profile is on: the last one open. */
-export function currentLevel(_backend: Backend, _profileId: string): Promise<Outcome<string, ReadCode>> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return Promise.resolve({ ok: true, value: 'a' }) | return Promise.resolve({ ok: false, code: 'PERFIL_NO_ENCONTRADO' })
+export async function currentLevel(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
+  const passed = await passedLevels(backend, profileId)
+  if (!passed.ok) return passed
+  return { ok: true, value: levelOn(passed.value) }
 }

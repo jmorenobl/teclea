@@ -74,6 +74,15 @@ export async function finishGame(backend: Backend, profileId: string, play: Game
   return { ok: true, value: { accuracy: result.accuracy, stars: result.stars, passed: result.passed } }
 }
 
+/** The levels an own profile has passed. */
+export async function passedLevels(backend: Backend, profileId: string): Promise<Outcome<readonly string[], ReadCode>> {
+  const profile = await findOwnProfile(backend, profileId)
+  if (!profile.ok) return profile
+  const played = await playedLevels(backend, profileId)
+  if (!played.ok) return played
+  return { ok: true, value: played.value.passed }
+}
+
 /** The levels open to a profile and its best stars in each level played. */
 export async function progressOf(backend: Backend, profileId: string): Promise<Outcome<ProfileProgress, ReadCode>> {
   const profile = await findOwnProfile(backend, profileId)

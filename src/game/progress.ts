@@ -24,6 +24,11 @@ export function openLevels(passed: readonly string[]): readonly string[] {
   })
 }
 
+/** The level a player is on: the last one open. */
+export function levelOn(passed: readonly string[]): string {
+  return openLevels(passed).at(-1) ?? '1-1'
+}
+
 /** Records a played level: a success marks it passed, a failure changes nothing. */
 export function recordLevel(
   passed: readonly string[],
