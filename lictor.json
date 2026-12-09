@@ -4,10 +4,12 @@
   "backend": {
     "model": "claude-sonnet-5-5"
   },
-  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts. En las tablas de los escenarios, \" \" es un espacio. Las teclas y los dedos de una celda van separados por un espacio. Límites del código en src/ (los mide ESLint en cada intento): 250 líneas por fichero, 50 por función, complejidad cognitiva 15, 4 parámetros y 3 niveles de anidamiento; en src/game/ no se usan Date.now, new Date(), Math.random ni globales del entorno (window, document, fetch, process…). Nada en src/game/ importa de fuera de src/game/, y no se dejan exports, ficheros ni dependencias sin usar (knip).",
+  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts. En las tablas de los escenarios, \" \" es un espacio. Las teclas y los dedos de una celda van separados por un espacio. Límites del código en src/ (los mide ESLint en cada intento): 250 líneas por fichero, 50 por función, complejidad cognitiva 15, 4 parámetros y 3 niveles de anidamiento; en src/game/ no se usan Date.now, new Date(), Math.random ni globales del entorno (window, document, fetch, process…). Nada en src/game/ importa de fuera de src/game/, y no se dejan exports, ficheros ni dependencias sin usar (knip). FAMILIA, PANEL Y DEMOSTRACIÓN (features/08 a 10): backend de Amplify Gen 3 (Postgres con la Data API tipo PostgREST y autenticación); las referencias de la skill aws-amplify están en docs/amplify-referencias/ (léelas antes de escribir una migración o una consulta). Capas: src/game/ es el núcleo puro (también lo que se calcula sin la base: validar alias y avatar, minutos por día, semanas, nivel en que va, teclas débiles; reutiliza lo que ya hay en src/game/ en vez de reescribirlo); src/server/ son los casos de uso y el acceso a la base, delgados: leen y escriben con el SDK y llaman a src/game/; migrations/ el esquema. src/server/backend.ts construye los clientes (userClient, serviceClient, adminClient); src/server/database.types.ts es generado: tras cambiar migrations/, `sh scripts/gen-types.sh` lo regenera y los clientes van tipados con él (sin any ni as). Interfaz de src/server/index.ts: cada caso de uso recibe como primer parámetro el Backend del adulto (un userClient con su sesión iniciada, o sin sesión) y devuelve un resultado { ok: true, value } o { ok: false, code } con los códigos de los escenarios (SIN_SESION, SIN_CONSENTIMIENTO, ALIAS_VACIO, ALIAS_LARGO, ALIAS_REPETIDO, AVATAR_DESCONOCIDO, LIMITE_PERFILES, PERFIL_NO_ENCONTRADO); no lanza por un error del dominio. La fecha y el instante de una partida entran como parámetro. Seguridad: el navegador puede llamar a la Data API con la clave pública y la sesión del adulto sin pasar por src/server/, así que la base protege lo suyo: cada tabla en una migración con su grant mínimo a authenticated, RLS y una política por operación sobre la familia (owner_id text not null default auth.uid(), con `(select auth.uid())`), y las reglas de los datos también como restricciones (alias de 1 a 20 caracteres y único en la familia sin distinguir mayúsculas, avatar del conjunto fijo, consentimiento obligatorio con su versión, como mucho 6 perfiles); sin anon, sin SECURITY DEFINER en public y sin USING (true). Borrar un perfil borra sus partidas (on delete cascade). Migraciones: ficheros nuevos `migrations/<14 dígitos UTC>_<descripcion>.sql` (nunca se edita uno ya escrito en un commit anterior); el control `db` (`sh scripts/db-check.sh`) pasa `local db lint` y comprueba los tipos generados. Demostración: un usuario de autenticación fijo (su correo, una constante de src/server/ en un dominio .invalid), creado con adminClient si no existe; entrar le pone una contraseña aleatoria nueva con setUserPassword y devuelve un userClient con su sesión, sin guardar secretos. Restaurarla, con serviceClient: borra lo de esa familia y siembra el perfil «Leo» con el progreso del escenario. serviceClient y adminClient solo se usan para la demostración y nunca con datos de otra familia. En tu copia, `sh scripts/deps.sh` instala node_modules; después puedes pasar node_modules/.bin/tsc -p ., eslint ., knip y depcruise . --config .dependency-cruiser.json, y `sh scripts/acceptance.sh '--test-name-pattern=^<ID> '` corre un escenario con su backend (tarda unos 20 s).",
   "paths": {
     "writable": [
-      "src/game/"
+      "src/game/",
+      "src/server/",
+      "migrations/"
     ],
     "driver": [
       "acceptance/"
@@ -23,22 +25,27 @@
       "tsconfig.json",
       "eslint.config.js",
       "knip.json",
-      ".dependency-cruiser.json"
+      ".dependency-cruiser.json",
+      "scripts/",
+      "amplify.jsonc",
+      "docs/amplify-referencias/"
     ]
   },
   "code_paths": [
-    "src/game/"
+    "src/game/",
+    "src/server/",
+    "migrations/"
   ],
   "code_exclude": [
     "*.spec.ts"
   ],
   "acceptance": {
-    "run": "node --test --test-reporter=junit --test-reporter-destination={out}",
+    "run": "sh scripts/acceptance.sh --test-reporter=junit --test-reporter-destination={out}",
     "failure_exit_codes": [
       1
     ],
     "agent_select": "'--test-name-pattern=^{scenario} '",
-    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
+    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin. Tests con el backend: la configuración sale de backendConfigFromEnv() de src/server/backend.ts (scripts/acceptance.sh arranca un backend local propio y la pone en el entorno). Cada adulto de un escenario es un usuario nuevo con un correo único (`<nombre>-<randomUUID>@teclea.test`), creado con adminClient(config).createUser({ email, password, name, data: { emailVerified: true } }) y con su sesión en su propio userClient(config) (auth.signIn.email); «nadie ha iniciado sesión» es un userClient(config) sin sesión. Los Dados preparan los datos con la interfaz, como el adulto al que pertenecen, sin comprobar nada; lo que un Entonces cuenta en la base sin pasar por RLS («en la base quedan…») se lee con serviceClient(config). Los ficheros de tests corren en paralelo contra el mismo backend: ningún test borra ni cuenta nada que no haya creado él; los de la demostración, todos en un fichero."
   },
   "controls": [
     {
@@ -89,6 +96,12 @@
       "stage": "check",
       "report": "exit-code",
       "run": "gitleaks dir . --redact --no-banner --log-level warn"
+    },
+    {
+      "id": "db",
+      "level": "L1",
+      "report": "exit-code",
+      "run": "sh scripts/db-check.sh"
     }
   ],
   "verification": {
@@ -98,7 +111,15 @@
     }
   },
   "agent_tools": [
-    "Bash(node --test:*)"
+    "Bash(node --test:*)",
+    "Bash(sh scripts/acceptance.sh:*)",
+    "Bash(sh scripts/deps.sh)",
+    "Bash(sh scripts/gen-types.sh)",
+    "Bash(sh scripts/db-check.sh)",
+    "Bash(node_modules/.bin/tsc:*)",
+    "Bash(node_modules/.bin/eslint:*)",
+    "Bash(node_modules/.bin/knip:*)",
+    "Bash(node_modules/.bin/depcruise:*)"
   ],
   "banned_patterns": [
     "\\.(skip|only)\\(",
