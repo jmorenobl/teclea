@@ -22,7 +22,7 @@ export function typeKeys(text: string, presses: readonly KeyPress[], tallies: re
     finished: cursor.offset >= text.length,
     streak: cursor.streak,
     turbo: false,
-    warnings: [],
+    warnings: cursor.capsLockWarned ? ['BLOQUEO_MAYUSCULAS'] : [],
     tallies,
   }
 }

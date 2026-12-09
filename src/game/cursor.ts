@@ -14,6 +14,8 @@ interface TypingCursor {
   readonly streak: number
   /** A dead key was pressed and waits for the letter it composes with. */
   readonly pendingDead: boolean
+  /** A key was pressed with caps lock on: it was ignored and the typist must be warned. */
+  readonly capsLockWarned: boolean
 }
 
 export const START_CURSOR: TypingCursor = {
@@ -23,6 +25,7 @@ export const START_CURSOR: TypingCursor = {
   keystrokes: 0,
   streak: 0,
   pendingDead: false,
+  capsLockWarned: false,
 }
 
 const DEAD_KEY = 'Dead'
@@ -53,6 +56,9 @@ function matchesNext(text: string, cursor: TypingCursor, key: string): boolean {
 export function pressKey(text: string, cursor: TypingCursor, press: KeyPress): TypingCursor {
   if (isControlKey(press.key)) {
     return cursor
+  }
+  if (press.capsLock) {
+    return { ...cursor, capsLockWarned: true }
   }
   if (press.key === DEAD_KEY) {
     return { ...cursor, pendingDead: true }

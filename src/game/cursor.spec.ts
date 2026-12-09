@@ -28,3 +28,8 @@ await test('pressKey ignores named control keys but counts a capital letter', ()
   }
   assert.equal(pressKey('S', START_CURSOR, { key: 'S', capsLock: false }).hits, 1)
 })
+
+await test('pressKey ignores a key pressed with caps lock on and flags the warning', () => {
+  const cursor = pressKey('S', START_CURSOR, { key: 'S', capsLock: true })
+  assert.deepEqual(cursor, { ...START_CURSOR, capsLockWarned: true })
+})
