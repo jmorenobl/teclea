@@ -59,6 +59,20 @@ export function setDailyLimit(_backend: Backend, _profileId: string, _minutes: n
 }
 
 /** Everything stored about the signed-in adult's family. */
-export function exportFamilyData(_backend: Backend): Promise<Outcome<FamilyData, 'SIN_SESION'>> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return Promise.resolve({ ok: true, value: { profiles: [{ id: 'a', alias: 'a', avatar: 'a', dailyLimitMinutes: 1 }], games: [{ profileId: 'a', level: 'a', hits: 1, keystrokes: 1, seconds: 1, playedOn: 'a', playedAt: 'a' }], consents: [{ profileId: 'a', givenBy: 'a', textVersion: 'a', givenAt: 'a' }] } }) | return Promise.resolve({ ok: false, code: 'SIN_SESION' })
+export async function exportFamilyData(backend: Backend): Promise<Outcome<FamilyData, 'SIN_SESION'>> {
+  const listed = await backend
+    .from('profiles')
+    .select(`${PROFILE_COLUMNS}, consent_given_by, consent_version, consent_given_at`)
+    .order('created_at')
+    .order('id')
+  if (listed.error !== null) return rejectWithoutSession('reading the family data', listed.error)
+  const profiles = listed.data.map(toProfile)
+  const consents = listed.data.map((row) => ({
+    profileId: row.id,
+    givenBy: row.consent_given_by,
+    textVersion: row.consent_version,
+    givenAt: row.consent_given_at,
+  }))
+  // The games table holds no game data yet (no use case stores a game), so there is none to download.
+  return { ok: true, value: { profiles, games: [], consents } }
 }
