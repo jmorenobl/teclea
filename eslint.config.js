@@ -1,4 +1,6 @@
 import js from '@eslint/js'
+import nextPlugin from '@next/eslint-plugin-next'
+import reactHooks from 'eslint-plugin-react-hooks'
 import sonarjs from 'eslint-plugin-sonarjs'
 import tseslint from 'typescript-eslint'
 
@@ -43,6 +45,14 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ...nextPlugin.configs['core-web-vitals'],
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ...reactHooks.configs.flat['recommended-latest'],
   },
   {
     // Los stubs del driver de Lictor llevan sus parámetros con _ hasta que se implementan

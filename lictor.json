@@ -28,7 +28,10 @@
       ".dependency-cruiser.json",
       "scripts/",
       "amplify.jsonc",
-      "docs/amplify-referencias/"
+      "docs/amplify-referencias/",
+      "next.config.ts",
+      "playwright.config.ts",
+      "e2e/"
     ]
   },
   "code_paths": [

@@ -2,11 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "acceptance/**/*.test.ts",
-    "src/**/*.spec.ts"
+    "src/**/*.spec.ts",
+    "e2e/**/*.e2e.ts"
   ],
   "project": [
     "src/**/*.ts",
-    "acceptance/**/*.ts"
+    "acceptance/**/*.ts",
+    "e2e/**/*.ts"
   ],
   "ignoreBinaries": [
     "gitleaks"
