@@ -28,6 +28,7 @@ export default defineConfig({
           url: `http://localhost:${String(PORT)}/es`,
           timeout: 300_000,
           reuseExistingServer: false,
+          gracefulShutdown: { signal: 'SIGTERM', timeout: 30_000 },
           env: { NEXT_TELEMETRY_DISABLED: '1', PATH: `${process.cwd()}/node_modules/.bin:${process.env['PATH'] ?? ''}` },
         },
       }

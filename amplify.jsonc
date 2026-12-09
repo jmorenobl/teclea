@@ -1,8 +1,30 @@
 {
   "name": "teclea",
   "env": {
-    "production": {},
-    "preview": {}
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "Teclea",
+          "emailAndPassword": {
+            "enabled": true,
+            "requireEmailVerification": true,
+            "minPasswordLength": 12
+          }
+        }
+      }
+    },
+    "preview": {
+      "backend": {
+        "auth": {
+          "appName": "Teclea",
+          "emailAndPassword": {
+            "enabled": true,
+            "requireEmailVerification": true,
+            "minPasswordLength": 12
+          }
+        }
+      }
+    }
   },
   "deploy": {
     "install": "npm ci",
@@ -16,7 +38,9 @@
         "enabled": true,
         "requireEmailVerification": true,
         "minPasswordLength": 12
-      }
+      },
+      // Solo en local: el servidor de los tests de Playwright (next start -p 3100).
+      "trustedOrigins": ["http://localhost:3100"]
     }
   }
 }

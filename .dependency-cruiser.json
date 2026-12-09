@@ -14,14 +14,25 @@
       }
     },
     {
+      "name": "web-layer-direction",
+      "comment": "src/server/ (casos de uso) no conoce Next ni la web: no importa src/app/, src/web/ ni src/ui/.",
+      "severity": "error",
+      "from": {
+        "path": "^src/server/"
+      },
+      "to": {
+        "path": "(^src/(app|web|ui)/|^node_modules/next/)"
+      }
+    },
+    {
       "name": "ui-never-imports-data",
-      "comment": "La interfaz de cliente (src/ui/) importa el núcleo y nunca la base: ni el SDK del backend ni el código de servidor (src/server/).",
+      "comment": "La interfaz de cliente (src/ui/) importa el núcleo y nunca la base: ni el SDK del backend, ni el código de servidor (src/server/, src/web/).",
       "severity": "error",
       "from": {
         "path": "^src/ui/"
       },
       "to": {
-        "path": "(^src/server/|@aws-amplifygen3/|^node_modules/@aws-amplifygen3/)"
+        "path": "(^src/server/|^src/web/|@aws-amplifygen3/|^node_modules/@aws-amplifygen3/|^node_modules/@aws-sdk/)"
       }
     },
     {

@@ -38,6 +38,11 @@ export function userClient(config: BackendConfig): Backend {
   return createClient<Database>(config.url, config.publishableKey)
 }
 
+/** Acts as the adult whose JWT the session gives (the web reads it from the session cookie). */
+export function sessionClient(config: BackendConfig, accessToken: string): Backend {
+  return createClient<Database>(config.url, config.publishableKey, { webTokenProvider: () => Promise.resolve(accessToken) })
+}
+
 /** service_role: bypasses row level security. Server code only. */
 export function serviceClient(config: BackendConfig): Backend {
   return createClient<Database>(config.url, { awsCredentialsProvider: fromNodeProviderChain() })

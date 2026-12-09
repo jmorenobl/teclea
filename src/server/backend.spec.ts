@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BackendConfigError, adminClient, backendConfigFromEnv, serviceClient, userClient } from './backend.ts'
+import { BackendConfigError, adminClient, backendConfigFromEnv, serviceClient, sessionClient, userClient } from './backend.ts'
 
 const env = { AMPLIFY_BACKEND_URL: 'http://localhost:3001/', AMPLIFY_BACKEND_PUBLISHABLE_KEY: 'hpk_v1.local' }
 
@@ -17,9 +17,10 @@ void test('names the missing variable', () => {
   })
 })
 
-void test('builds the three clients without calling the backend', () => {
+void test('builds the clients without calling the backend', () => {
   const config = backendConfigFromEnv(env)
   assert.equal(typeof userClient(config).from, 'function')
   assert.equal(typeof serviceClient(config).from, 'function')
+  assert.equal(typeof sessionClient(config, 'jwt').from, 'function')
   assert.equal(typeof adminClient(config).createUser, 'function')
 })

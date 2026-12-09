@@ -1,0 +1,76 @@
+/* Teclea: claro, cálido y de mucho contraste. Letra grande; nada depende solo del color. */
+:root {
+  --bg: #fff8ec;
+  --surface: #ffffff;
+  --ink: #1d1b2f;
+  --ink-soft: #4a4763;
+  --line: #d9d2c3;
+  --primary: #2449c9;
+  --primary-ink: #ffffff;
+  --accent: #b3471d;
+  --ok: #1d6b3a;
+  --ok-bg: #e3f4e8;
+  --warn: #8a4b00;
+  --warn-bg: #fff0d6;
+  --error: #a3192f;
+  --error-bg: #fde7ea;
+  --focus: #ffb000;
+  --radius: 14px;
+  --gap: 1.25rem;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+a { color: var(--primary); text-underline-offset: 0.2em; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+.page { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--gap); padding: 0.75rem 1.25rem; }
+.brand { font-weight: 800; font-size: 1.4rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+.brand span { color: var(--accent); }
+
+h1 { font-size: 2.2rem; line-height: 1.15; margin: 0.5rem 0 1rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.4rem; margin: 2rem 0 0.75rem; }
+.lead { font-size: 1.25rem; color: var(--ink-soft); }
+
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 1.25rem; }
+.stack { display: grid; gap: var(--gap); }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 3rem; padding: 0.6rem 1.3rem; border-radius: 999px;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 2px solid var(--primary); background: var(--primary); color: var(--primary-ink);
+}
+.button.secondary { background: transparent; color: var(--primary); }
+.button.danger { border-color: var(--error); background: transparent; color: var(--error); }
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.button.big { font-size: 1.2rem; min-height: 3.5rem; padding: 0.8rem 1.8rem; }
+
+form.stack label { display: grid; gap: 0.35rem; font-weight: 700; }
+input[type='email'], input[type='password'], input[type='text'], input[type='number'], select {
+  font: inherit; padding: 0.65rem 0.8rem; border-radius: 10px; border: 2px solid var(--ink-soft); background: var(--surface); color: var(--ink); min-height: 3rem;
+}
+.check { display: flex !important; grid-template-columns: none; gap: 0.6rem; align-items: flex-start; font-weight: 400 !important; }
+.check input { width: 1.4rem; height: 1.4rem; margin-top: 0.15rem; flex: none; }
+
+.notice { border-radius: 10px; padding: 0.8rem 1rem; border: 2px solid; }
+.notice.ok { color: var(--ok); background: var(--ok-bg); }
+.notice.error { color: var(--error); background: var(--error-bg); }
+.notice.warn { color: var(--warn); background: var(--warn-bg); }
+.muted { color: var(--ink-soft); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
