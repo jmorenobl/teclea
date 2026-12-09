@@ -14,6 +14,9 @@ interface TypingState {
 
 type Cursor = typeof START_CURSOR
 
+/** Consecutive hits needed to go in turbo. */
+const TURBO_STREAK = 10
+
 interface Replay {
   readonly cursor: Cursor
   readonly tallies: readonly CharTally[]
@@ -46,7 +49,7 @@ export function typeKeys(text: string, presses: readonly KeyPress[], tallies: re
     keystrokes: cursor.keystrokes,
     finished: cursor.offset >= text.length,
     streak: cursor.streak,
-    turbo: false,
+    turbo: cursor.streak >= TURBO_STREAK,
     warnings: cursor.capsLockWarned ? ['BLOQUEO_MAYUSCULAS'] : [],
     tallies: replay.tallies,
   }

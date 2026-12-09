@@ -19,3 +19,11 @@ await test('typeKeys treats a dead key before a plain letter as a miss', () => {
   assert.equal(state.hits, 0)
   assert.equal(state.keystrokes, 1)
 })
+
+await test('typeKeys goes in turbo from ten consecutive hits', () => {
+  const nine = typeKeys('falda sala', keys(['f', 'a', 'l', 'd', 'a', ' ', 's', 'a', 'l']), [])
+  assert.equal(nine.turbo, false)
+  const ten = typeKeys('falda sala', keys(['f', 'a', 'l', 'd', 'a', ' ', 's', 'a', 'l', 'a']), [])
+  assert.equal(ten.streak, 10)
+  assert.equal(ten.turbo, true)
+})
