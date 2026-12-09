@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { computeResult, updateBestStars } from './result.ts'
+import { computeResult, computeSpeed, updateBestStars } from './result.ts'
+
+await test('computeSpeed: hits over five per minute, rounded down', () => {
+  assert.equal(computeSpeed(104, 120), 10)
+  assert.equal(computeSpeed(60, 60), 12)
+  assert.equal(computeSpeed(4, 60), 0)
+  assert.equal(computeSpeed(10, 0), 0)
+})
 
 await test('computeResult: accuracy is hits over keystrokes, rounded down', () => {
   const result = computeResult(48, 50)

@@ -38,8 +38,10 @@ export function computeResult(hits: number, keystrokes: number): GameResult | Re
 }
 
 /** Speed shown to the player: hits / 5 per minute, rounded down. */
-export function computeSpeed(_hits: number, _seconds: number): number {
-  throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2
+export function computeSpeed(hits: number, seconds: number): number {
+  if (seconds <= 0) return 0
+  // (hits / 5) / (seconds / 60) = hits * 12 / seconds; integer numerator keeps the floor exact.
+  return Math.floor((hits * 12) / seconds)
 }
 
 export function isLevelPassed(_goal: LevelGoal, _play: TimedPlay): boolean {
