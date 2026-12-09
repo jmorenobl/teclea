@@ -7,6 +7,9 @@ import type { CreateProfileCode, FamilyData, NewProfile, Outcome, Profile, ReadC
 /** How many profiles a family may have. */
 const MAX_PROFILES = 6
 
+/** Postgres code for a value that is not a valid uuid: no profile can have that id. */
+const INVALID_TEXT_REPRESENTATION = '22P02'
+
 /** The columns a Profile is read from. */
 const PROFILE_COLUMNS = 'id, alias, avatar, daily_limit_minutes'
 
@@ -49,8 +52,16 @@ export async function listProfiles(backend: Backend): Promise<Outcome<readonly P
 }
 
 /** Deletes a profile and all its games; answers the deleted profile's id. */
-export function deleteProfile(_backend: Backend, _profileId: string): Promise<Outcome<string, ReadCode>> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return Promise.resolve({ ok: true, value: 'a' }) | return Promise.resolve({ ok: false, code: 'PERFIL_NO_ENCONTRADO' })
+export async function deleteProfile(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
+  // Games go with the profile through the foreign key's on delete cascade.
+  const deleted = await backend.from('profiles').delete().eq('id', profileId).select('id')
+  if (deleted.error !== null) {
+    if (deleted.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
+    return rejectWithoutSession('deleting the profile', deleted.error)
+  }
+  const row = deleted.data.at(0)
+  if (row === undefined) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
+  return { ok: true, value: row.id }
 }
 
 /** Sets how many minutes a day a profile may play; null removes the limit. */
