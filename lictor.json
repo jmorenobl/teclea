@@ -109,7 +109,8 @@
   "verification": {
     "prepare": "sh -c 'npm ci --ignore-scripts && mkdir -p {env_dir} && mv node_modules {env_dir}/node_modules'",
     "env": {
-      "LNM": "{env_dir}/node_modules"
+      "LNM": "{env_dir}/node_modules",
+      "JITI_FS_CACHE": "false"
     }
   },
   "agent_tools": [
