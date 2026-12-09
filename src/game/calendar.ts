@@ -33,6 +33,23 @@ export function previousDay(date: string): string {
   })
 }
 
+/** Day of the week of a civil date: 0 is Monday, 6 is Sunday (Sakamoto's method). */
+function weekdayFromMonday(year: number, month: number, day: number): number {
+  const offsets = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4]
+  const y = month < 3 ? year - 1 : year
+  const sunday0 = (y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + (offsets[month - 1] ?? 0) + day) % 7
+  return (sunday0 + 6) % 7
+}
+
+/** The Monday of the week (Monday to Sunday) of a local date (YYYY-MM-DD). */
+export function mondayOf(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  if (year === undefined || month === undefined || day === undefined) return date
+  let monday = date
+  for (let back = weekdayFromMonday(year, month, day); back > 0; back--) monday = previousDay(monday)
+  return monday
+}
+
 /** The calendar day after a local date (YYYY-MM-DD), without touching the clock. */
 function nextDay(date: string): string {
   return stepDate(date, (year, month, day) => {

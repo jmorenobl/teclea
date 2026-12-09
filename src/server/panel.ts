@@ -1,5 +1,6 @@
 // The adult's panel of a profile: practice, accuracy and speed, hard keys and current level.
 import { dailyMinutes } from '../game/practice.ts'
+import { weeklyStats } from '../game/weekly.ts'
 import type { Backend } from './backend.ts'
 import { rejectWithoutSession } from './data-error.ts'
 import type { DayMinutes, DayRange, Outcome, ReadCode, WeekStats } from './model.ts'
@@ -21,8 +22,13 @@ export async function practiceMinutes(backend: Backend, profileId: string, days:
 }
 
 /** Accuracy and speed of each week played, Monday to Sunday, oldest first. */
-export function weeklyProgress(_backend: Backend, _profileId: string): Promise<Outcome<readonly WeekStats[], ReadCode>> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return Promise.resolve({ ok: true, value: [{ week: 'a', accuracy: 1, wpm: 1 }] }) | return Promise.resolve({ ok: false, code: 'PERFIL_NO_ENCONTRADO' })
+export async function weeklyProgress(backend: Backend, profileId: string): Promise<Outcome<readonly WeekStats[], ReadCode>> {
+  const profile = await findOwnProfile(backend, profileId)
+  if (!profile.ok) return profile
+  const listed = await backend.from('games').select('played_on, seconds, hits, keystrokes').eq('profile_id', profileId)
+  if (listed.error !== null) return rejectWithoutSession('reading the games', listed.error)
+  const games = listed.data.map((row) => ({ date: row.played_on, seconds: row.seconds, hits: row.hits, keystrokes: row.keystrokes }))
+  return { ok: true, value: weeklyStats(games) }
 }
 
 /** The keys the profile finds hardest: its weak keys, worst first. */
