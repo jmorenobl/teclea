@@ -65,6 +65,20 @@ Revisión antes de integrar:
 
 Integrado en main con `--no-ff` (c3e2b97); `lictor.json` se queda con la versión de main. `lictor check` en main en verde con los 9 controles, después de F18.
 
+## 2026-12-09 — Fase 2: familia, panel y demostración
+
+Run `familia` (`--new` desde main con el juego integrado): Lictor vio los 58 escenarios del juego ya en verde y construyó los 24 nuevos de `features/08` a `10`: **82 de 82, 0 cuarentenas**, todos al primer intento y sin intervenir. Primer run del arnés con base de datos real: cada intento levanta el backend local (F15), y la verificación se llevó casi un tercio del tiempo.
+
+Lo que escribió el agente: 4 migraciones (perfiles y partidas con RLS y una política por operación sobre `owner_id`; alias, avatar y consentimiento con su versión como restricciones; como mucho 6 perfiles con un trigger que corre como quien llama, sin `SECURITY DEFINER`; cuentas por carácter de cada partida), los casos de uso en `src/server/` (delgados, reutilizan el núcleo) y lo que se calcula sin la base en `src/game/` (validar el perfil, minutos por día, semanas).
+
+Revisión antes de integrar:
+
+- **Driver sellado:** compara con los valores del escenario; los «Dado» preparan datos sin comprobar y los helpers `assert*` son los «Entonces». Usuarios únicos por test, en paralelo.
+- **Demostración:** usuario fijo en `demo@teclea.invalid`, contraseña aleatoria nueva en cada entrada, nada secreto guardado; `serviceClient` y `adminClient` solo tocan las filas de ese usuario.
+- **Hueco encontrado:** las claves ajenas de `games` y `game_tallies` solo exigían que el perfil existiera, no que fuera de la misma familia: un adulto podía guardar filas suyas apuntando al perfil de otra familia. No filtraba nada (RLS las ocultaba), pero se guardaban. Migración a mano con claves ajenas compuestas (`profile_id, owner_id`) y comprobado con un test desechable contra el backend local: ahora la base las rechaza. Ningún escenario lo pedía: queda como lección para los hints («las claves ajenas entre tablas de la familia, compuestas con `owner_id`»).
+
+Integrado en main (bc373af) y la migración después (6428770); `lictor check` en verde con los 9 controles.
+
 ## Fricciones con Lictor
 
 Lo que costó, confundió o hubo que averiguar fuera de la skill, para mejorar Lictor. Cada una: qué pasó, cómo se salió y qué propondría. Se añaden según aparecen.
