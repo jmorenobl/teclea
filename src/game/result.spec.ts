@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { computeResult } from './result.ts'
+import { computeResult, updateBestStars } from './result.ts'
 
 await test('computeResult: accuracy is hits over keystrokes, rounded down', () => {
   const result = computeResult(48, 50)
@@ -28,4 +28,11 @@ await test('computeResult: pass and stars thresholds', () => {
 
 await test('computeResult: no keystrokes is rejected', () => {
   assert.deepEqual(computeResult(0, 0), { ok: false, code: 'PARTIDA_VACIA' })
+})
+
+await test('updateBestStars: keeps the higher of best and new stars', () => {
+  assert.equal(updateBestStars(3, 2), 3)
+  assert.equal(updateBestStars(2, 3), 3)
+  assert.equal(updateBestStars(1, 1), 1)
+  assert.equal(updateBestStars(0, 0), 0)
 })

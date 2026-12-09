@@ -46,6 +46,7 @@ export function isLevelPassed(_goal: LevelGoal, _play: TimedPlay): boolean {
   throw new Error('lictor: no implementado') // lictor-impostor: return true | return false
 }
 
-export function updateBestStars(_best: number, _stars: number): number {
-  throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2
+/** A level keeps the best star count ever earned: a worse play never lowers it. */
+export function updateBestStars(best: number, stars: number): number {
+  return Math.max(best, stars)
 }
