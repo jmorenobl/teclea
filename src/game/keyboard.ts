@@ -57,15 +57,46 @@ export function strokesFor(char: string): Strokes | Rejection<'CARACTER_SIN_TECL
   if (stroke !== undefined) {
     return { ok: true, strokes: [stroke] }
   }
-  const capital = capitalStrokes(char)
-  if (capital !== undefined) {
-    return { ok: true, strokes: capital }
+  const composed = capitalStrokes(char) ?? accentedStrokes(char)
+  if (composed !== undefined) {
+    return { ok: true, strokes: composed }
   }
   return { ok: false, code: 'CARACTER_SIN_TECLA' }
 }
 
 const LEFT_SHIFT: Stroke = { code: 'ShiftLeft', finger: 'I5' }
 const RIGHT_SHIFT: Stroke = { code: 'ShiftRight', finger: 'D5' }
+const DEAD_KEY: Stroke = { code: 'Quote', finger: 'D5' }
+
+const COMBINING_ACUTE = 'á'.normalize('NFD').slice(1)
+const COMBINING_DIAERESIS = 'ü'.normalize('NFD').slice(1)
+
+/** Dead key strokes by combining mark: the acute accent and the diaeresis share a key. */
+const DEAD_KEYS: ReadonlyMap<string, readonly Stroke[]> = new Map<string, readonly Stroke[]>([
+  [COMBINING_ACUTE, [DEAD_KEY]],
+  [COMBINING_DIAERESIS, [LEFT_SHIFT, DEAD_KEY]],
+])
+
+const VOWELS = new Set(['a', 'e', 'i', 'o', 'u'])
+
+/** An accented vowel: the dead key first, then the vowel (capital or not). */
+function accentedStrokes(char: string): readonly Stroke[] | undefined {
+  const decomposed = char.normalize('NFD')
+  const [base, mark, ...rest] = decomposed
+  if (base === undefined || mark === undefined || rest.length > 0) {
+    return undefined
+  }
+  const deadKey = DEAD_KEYS.get(mark)
+  if (deadKey === undefined || !VOWELS.has(base.toLowerCase())) {
+    return undefined
+  }
+  const single = SINGLE_KEYS.get(base)
+  const letter = single === undefined ? capitalStrokes(base) : [single]
+  if (letter === undefined) {
+    return undefined
+  }
+  return [...deadKey, ...letter]
+}
 
 /** A capital letter: Shift with the little finger of the other hand, then the letter. */
 function capitalStrokes(char: string): readonly Stroke[] | undefined {

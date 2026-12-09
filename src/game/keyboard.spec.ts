@@ -32,6 +32,30 @@ await test('a capital letter uses the Shift of the other hand first', () => {
   })
 })
 
+await test('an accented vowel presses the dead key first', () => {
+  assert.deepEqual(strokesFor('ó'), {
+    ok: true,
+    strokes: [
+      { code: 'Quote', finger: 'D5' },
+      { code: 'KeyO', finger: 'D4' },
+    ],
+  })
+  assert.deepEqual(strokesFor('Ü'), {
+    ok: true,
+    strokes: [
+      { code: 'ShiftLeft', finger: 'I5' },
+      { code: 'Quote', finger: 'D5' },
+      { code: 'ShiftLeft', finger: 'I5' },
+      { code: 'KeyU', finger: 'D2' },
+    ],
+  })
+})
+
+await test('only vowels take an accent', () => {
+  assert.deepEqual(strokesFor('ś'), { ok: false, code: 'CARACTER_SIN_TECLA' })
+  assert.deepEqual(strokesFor('à'), { ok: false, code: 'CARACTER_SIN_TECLA' })
+})
+
 await test('a character without a key is rejected', () => {
   assert.deepEqual(strokesFor('×'), { ok: false, code: 'CARACTER_SIN_TECLA' })
 })
