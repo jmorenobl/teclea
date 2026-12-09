@@ -13,4 +13,5 @@ Están aquí porque el agente de Lictor no carga skills (F14 en `docs/harness-di
 | `backend-sdk-client.md` | `createClient`, consultas y códigos de error |
 | `backend-sdk-auth.md` | Inicio de sesión con el SDK |
 | `backend-sdk-admin.md` | `createServerAdmin` y el cliente `service_role` |
-| `backend-auth-data-api.md` | La Data API (PostgREST) y sus filtros |
+
+No se copia `backend-auth-data-api.md`: su ejemplo de `curl --aws-sigv4 ... --user "local:local"` es un falso positivo de gitleaks (`curl-auth-user`), y lo que el agente necesita de la Data API ya está en `backend-sdk-client.md`.
