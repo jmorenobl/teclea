@@ -24,10 +24,27 @@ export function openLevels(passed: readonly string[]): readonly string[] {
   })
 }
 
+/** Records a played level: a success marks it passed, a failure changes nothing. */
 export function recordLevel(
-  _passed: readonly string[],
-  _level: string,
-  _succeeded: boolean,
+  passed: readonly string[],
+  level: string,
+  succeeded: boolean,
 ): Progress | Rejection<'NIVEL_DESCONOCIDO' | 'NIVEL_CERRADO'> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return { ok: true, passed: ['a'], open: ['a'], completed: true } | return { ok: true, passed: ['a', 'b'], open: ['a', 'b'], completed: false }
+  if (!LEVELS.includes(level)) {
+    return { ok: false, code: 'NIVEL_DESCONOCIDO' }
+  }
+  if (!openLevels(passed).includes(level)) {
+    return { ok: false, code: 'NIVEL_CERRADO' }
+  }
+  const done = new Set(passed)
+  if (succeeded) {
+    done.add(level)
+  }
+  const nowPassed = LEVELS.filter((id) => done.has(id))
+  return {
+    ok: true,
+    passed: nowPassed,
+    open: openLevels(nowPassed),
+    completed: LEVELS.every((id) => done.has(id)),
+  }
 }
