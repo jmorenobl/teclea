@@ -15,3 +15,9 @@ await test('pressKey advances over the accented vowel a dead key composes', () =
   assert.equal(cursor.hits, 1)
   assert.equal(cursor.pendingDead, false)
 })
+
+await test('pressKey ignores a modifier key and keeps a pending dead key', () => {
+  const dead = pressKey('ü', START_CURSOR, { key: 'Dead', capsLock: false })
+  const cursor = pressKey('ü', dead, { key: 'Shift', capsLock: false })
+  assert.deepEqual(cursor, dead)
+})
