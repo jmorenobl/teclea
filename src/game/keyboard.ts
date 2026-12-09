@@ -54,8 +54,29 @@ const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
 /** How a character is typed on the Spanish (ISO) keyboard. */
 export function strokesFor(char: string): Strokes | Rejection<'CARACTER_SIN_TECLA'> {
   const stroke = SINGLE_KEYS.get(char)
-  if (stroke === undefined) {
-    return { ok: false, code: 'CARACTER_SIN_TECLA' }
+  if (stroke !== undefined) {
+    return { ok: true, strokes: [stroke] }
   }
-  return { ok: true, strokes: [stroke] }
+  const capital = capitalStrokes(char)
+  if (capital !== undefined) {
+    return { ok: true, strokes: capital }
+  }
+  return { ok: false, code: 'CARACTER_SIN_TECLA' }
+}
+
+const LEFT_SHIFT: Stroke = { code: 'ShiftLeft', finger: 'I5' }
+const RIGHT_SHIFT: Stroke = { code: 'ShiftRight', finger: 'D5' }
+
+/** A capital letter: Shift with the little finger of the other hand, then the letter. */
+function capitalStrokes(char: string): readonly Stroke[] | undefined {
+  const lower = char.toLowerCase()
+  if (lower === char) {
+    return undefined
+  }
+  const stroke = SINGLE_KEYS.get(lower)
+  if (stroke === undefined) {
+    return undefined
+  }
+  const shift = stroke.finger.startsWith('I') ? RIGHT_SHIFT : LEFT_SHIFT
+  return [shift, stroke]
 }
