@@ -32,16 +32,34 @@ export type Database = {
       profiles: {
         Row: {
           alias: string
+          avatar: string
+          consent_given_at: string
+          consent_given_by: string
+          consent_version: string
+          created_at: string
+          daily_limit_minutes: number | null
           id: string
           owner_id: string
         }
         Insert: {
           alias: string
+          avatar: string
+          consent_given_at?: string
+          consent_given_by?: string
+          consent_version: string
+          created_at?: string
+          daily_limit_minutes?: number | null
           id?: string
           owner_id?: string
         }
         Update: {
           alias?: string
+          avatar?: string
+          consent_given_at?: string
+          consent_given_by?: string
+          consent_version?: string
+          created_at?: string
+          daily_limit_minutes?: number | null
           id?: string
           owner_id?: string
         }
