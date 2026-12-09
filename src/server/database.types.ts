@@ -11,7 +11,42 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      games: {
+        Row: {
+          id: string
+          owner_id: string
+          profile_id: string
+        }
+        Insert: {
+          id?: string
+          owner_id?: string
+          profile_id: string
+        }
+        Update: {
+          id?: string
+          owner_id?: string
+          profile_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          alias: string
+          id: string
+          owner_id: string
+        }
+        Insert: {
+          alias: string
+          id?: string
+          owner_id?: string
+        }
+        Update: {
+          alias?: string
+          id?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
