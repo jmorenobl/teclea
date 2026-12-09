@@ -53,15 +53,17 @@ const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
 
 /** How a character is typed on the Spanish (ISO) keyboard. */
 export function strokesFor(char: string): Strokes | Rejection<'CARACTER_SIN_TECLA'> {
-  const stroke = SINGLE_KEYS.get(char)
-  if (stroke !== undefined) {
-    return { ok: true, strokes: [stroke] }
-  }
-  const composed = capitalStrokes(char) ?? accentedStrokes(char)
-  if (composed !== undefined) {
-    return { ok: true, strokes: composed }
+  const strokes = letterStrokes(char) ?? accentedStrokes(char)
+  if (strokes !== undefined) {
+    return { ok: true, strokes }
   }
   return { ok: false, code: 'CARACTER_SIN_TECLA' }
+}
+
+/** A character typed without a dead key: a single key, or Shift and a key. */
+function letterStrokes(char: string): readonly Stroke[] | undefined {
+  const stroke = SINGLE_KEYS.get(char)
+  return stroke === undefined ? capitalStrokes(char) : [stroke]
 }
 
 const LEFT_SHIFT: Stroke = { code: 'ShiftLeft', finger: 'I5' }
@@ -90,8 +92,7 @@ function accentedStrokes(char: string): readonly Stroke[] | undefined {
   if (deadKey === undefined || !VOWELS.has(base.toLowerCase())) {
     return undefined
   }
-  const single = SINGLE_KEYS.get(base)
-  const letter = single === undefined ? capitalStrokes(base) : [single]
+  const letter = letterStrokes(base)
   if (letter === undefined) {
     return undefined
   }
