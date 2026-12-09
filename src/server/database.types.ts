@@ -13,21 +13,47 @@ export type Database = {
     Tables: {
       games: {
         Row: {
+          hits: number
           id: string
+          keystrokes: number
+          level: string
           owner_id: string
+          played_at: string
+          played_on: string
           profile_id: string
+          seconds: number
         }
         Insert: {
+          hits: number
           id?: string
+          keystrokes: number
+          level: string
           owner_id?: string
+          played_at: string
+          played_on: string
           profile_id: string
+          seconds: number
         }
         Update: {
+          hits?: number
           id?: string
+          keystrokes?: number
+          level?: string
           owner_id?: string
+          played_at?: string
+          played_on?: string
           profile_id?: string
+          seconds?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "games_profile_fk"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
