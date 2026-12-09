@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { openLevels, recordLevel } from './progress.ts'
+import { levelOn, openLevels, recordLevel } from './progress.ts'
+
+await test('levelOn is the first level at the start and the last open one later', () => {
+  assert.equal(levelOn([]), '1-1')
+  assert.equal(levelOn(['1-1', '1-2', '1-3']), '1-jefe')})
 
 await test('recordLevel opens the next level after a success', () => {
   const progress = recordLevel(['1-1'], '1-2', true)

@@ -11,7 +11,131 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      game_tallies: {
+        Row: {
+          char: string
+          game_id: string
+          hits: number
+          id: string
+          misses: number
+          owner_id: string
+          profile_id: string
+        }
+        Insert: {
+          char: string
+          game_id: string
+          hits: number
+          id?: string
+          misses: number
+          owner_id?: string
+          profile_id: string
+        }
+        Update: {
+          char?: string
+          game_id?: string
+          hits?: number
+          id?: string
+          misses?: number
+          owner_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_tallies_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_tallies_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      games: {
+        Row: {
+          hits: number
+          id: string
+          keystrokes: number
+          level: string
+          owner_id: string
+          played_at: string
+          played_on: string
+          profile_id: string
+          seconds: number
+        }
+        Insert: {
+          hits: number
+          id?: string
+          keystrokes: number
+          level: string
+          owner_id?: string
+          played_at: string
+          played_on: string
+          profile_id: string
+          seconds: number
+        }
+        Update: {
+          hits?: number
+          id?: string
+          keystrokes?: number
+          level?: string
+          owner_id?: string
+          played_at?: string
+          played_on?: string
+          profile_id?: string
+          seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "games_profile_fk"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          alias: string
+          avatar: string
+          consent_given_at: string
+          consent_given_by: string
+          consent_version: string
+          created_at: string
+          daily_limit_minutes: number | null
+          id: string
+          owner_id: string
+        }
+        Insert: {
+          alias: string
+          avatar: string
+          consent_given_at?: string
+          consent_given_by?: string
+          consent_version: string
+          created_at?: string
+          daily_limit_minutes?: number | null
+          id?: string
+          owner_id?: string
+        }
+        Update: {
+          alias?: string
+          avatar?: string
+          consent_given_at?: string
+          consent_given_by?: string
+          consent_version?: string
+          created_at?: string
+          daily_limit_minutes?: number | null
+          id?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
