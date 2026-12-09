@@ -12,9 +12,14 @@ interface Allowed {
 
 /** Whether a new game can start today; limitMinutes is null when there is no daily limit. */
 export function canStartGame(
-  _limitMinutes: number | null,
-  _games: readonly PlayedGame[],
-  _today: string,
+  limitMinutes: number | null,
+  games: readonly PlayedGame[],
+  today: string,
 ): Allowed | Rejection<'LIMITE_DIARIO'> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return { ok: true } | return { ok: false, code: 'LIMITE_DIARIO' }
+  if (limitMinutes === null) return { ok: true }
+  const playedToday = games
+    .filter((game) => game.date === today)
+    .reduce((total, game) => total + game.seconds, 0)
+  if (playedToday >= limitMinutes * 60) return { ok: false, code: 'LIMITE_DIARIO' }
+  return { ok: true }
 }
