@@ -1,5 +1,5 @@
 import { pressKey, START_CURSOR, type KeyPress } from './cursor.ts'
-import type { CharTally } from './tally.ts'
+import { recordPress, type CharTally } from './tally.ts'
 
 interface TypingState {
   readonly position: number
@@ -12,9 +12,34 @@ interface TypingState {
   readonly tallies: readonly CharTally[]
 }
 
+type Cursor = typeof START_CURSOR
+
+interface Replay {
+  readonly cursor: Cursor
+  readonly tallies: readonly CharTally[]
+}
+
+/** The character the typist had to type at the offset, if any. */
+function expectedChar(text: string, offset: number): string | undefined {
+  const code = text.codePointAt(offset)
+  return code === undefined ? undefined : String.fromCodePoint(code)
+}
+
+/** Applies one press and counts it for the character that was due. */
+function step(text: string, replay: Replay, press: KeyPress): Replay {
+  const before = replay.cursor
+  const cursor = pressKey(text, before, press)
+  const due = expectedChar(text, before.offset)
+  if (cursor.keystrokes === before.keystrokes || due === undefined) {
+    return { cursor, tallies: replay.tallies }
+  }
+  return { cursor, tallies: recordPress(replay.tallies, due, cursor.hits > before.hits) }
+}
+
 /** Replays the key presses over the text, starting from the profile's tallies. */
 export function typeKeys(text: string, presses: readonly KeyPress[], tallies: readonly CharTally[]): TypingState {
-  const cursor = presses.reduce((current, press) => pressKey(text, current, press), START_CURSOR)
+  const replay = presses.reduce((current, press) => step(text, current, press), { cursor: START_CURSOR, tallies })
+  const { cursor } = replay
   return {
     position: cursor.position,
     hits: cursor.hits,
@@ -23,6 +48,6 @@ export function typeKeys(text: string, presses: readonly KeyPress[], tallies: re
     streak: cursor.streak,
     turbo: false,
     warnings: cursor.capsLockWarned ? ['BLOQUEO_MAYUSCULAS'] : [],
-    tallies,
+    tallies: replay.tallies,
   }
 }
