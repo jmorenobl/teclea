@@ -74,8 +74,8 @@ Que el commit del driver los tolere (`"driver": false` donde haga falta). Criter
 Antes del run, en este orden:
 
 1. Pasa los tres bloques de `docs/escenarios-familia.md` a `features/08-familia.feature`, `09-panel.feature` y `10-demo.feature`, con sus etiquetas (`@F-FAM @tipo:crud`, `@F-PAN @tipo:informe`, `@F-DEM @tipo:flujo`). Valida con `lictor doctor`.
-3. Prepara el backend: `aws amplifygen3 local init --type fullstack` (o `local backend add`), con el SDK en `package.json`, la verificación de correo en `backend.auth` y `migrations/` escribible por el agente.
-4. Resuelve F7, F8 y F14 del diario:
+2. Prepara el backend: `aws amplifygen3 local init --type fullstack` (o `local backend add`), con el SDK en `package.json`, la verificación de correo en `backend.auth` y `migrations/` escribible por el agente.
+3. Resuelve F7, F8 y F14 del diario:
    - **F8 (el backend en la aceptación).** Mi propuesta, sin probar: un script protegido (`scripts/acceptance.sh`) que levanta el backend del clon, enlaza o instala `node_modules`, ejecuta `node --test "$@"` y lo destruye siempre (con `trap`). La aceptación es `sh scripts/acceptance.sh --test-reporter=junit --test-reporter-destination={out}`. Lictor quita ese último token para el agente, y `agent_select` sigue funcionando.
    - **F7 (la copia del agente sin `node_modules`).** Si el script instala las dependencias cuando faltan, el agente deja de trabajar a ciegas.
    - **F14 (el agente no carga skills).** Copia a una ruta protegida (`docs/amplify-referencias/`) las referencias de la skill `aws-amplify` que necesita el agente (migraciones, RLS, SDK) y nómbralas en `hints`.
