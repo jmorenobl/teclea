@@ -18,6 +18,29 @@ interface TypingState {
 }
 
 /** Replays the key presses over the text, starting from the profile's tallies. */
-export function typeKeys(_text: string, _presses: readonly KeyPress[], _tallies: readonly CharTally[]): TypingState {
-  throw new Error('lictor: no implementado') // lictor-impostor: return { position: 1, hits: 1, keystrokes: 1, finished: true, streak: 1, turbo: true, warnings: ['BLOQUEO_MAYUSCULAS'], tallies: [{ char: 'a', hits: 1, misses: 1 }] } | return { position: 2, hits: 2, keystrokes: 2, finished: false, streak: 2, turbo: false, warnings: ['BLOQUEO_MAYUSCULAS', 'BLOQUEO_MAYUSCULAS'], tallies: [{ char: 'a', hits: 1, misses: 1 }, { char: 'b', hits: 2, misses: 2 }] }
+export function typeKeys(text: string, presses: readonly KeyPress[], tallies: readonly CharTally[]): TypingState {
+  let offset = 0
+  let position = 0
+  let hits = 0
+  let streak = 0
+  for (const press of presses) {
+    if (offset < text.length && press.key !== '' && text.startsWith(press.key, offset)) {
+      offset += press.key.length
+      position += 1
+      hits += 1
+      streak += 1
+    } else {
+      streak = 0
+    }
+  }
+  return {
+    position,
+    hits,
+    keystrokes: presses.length,
+    finished: offset >= text.length,
+    streak,
+    turbo: false,
+    warnings: [],
+    tallies,
+  }
 }
