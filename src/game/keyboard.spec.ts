@@ -77,6 +77,21 @@ await test('the opening exclamation mark is a single stroke', () => {
   assert.deepEqual(strokesFor('¡'), { ok: true, strokes: [{ code: 'Equal', finger: 'D5' }] })
 })
 
+await test('digits are single strokes on the number row', () => {
+  assert.deepEqual(strokesFor('6'), { ok: true, strokes: [{ code: 'Digit6', finger: 'I2' }] })
+  assert.deepEqual(strokesFor('7'), { ok: true, strokes: [{ code: 'Digit7', finger: 'D2' }] })
+})
+
+await test('the equals sign is Shift and the zero key', () => {
+  assert.deepEqual(strokesFor('='), {
+    ok: true,
+    strokes: [
+      { code: 'ShiftLeft', finger: 'I5' },
+      { code: 'Digit0', finger: 'D5' },
+    ],
+  })
+})
+
 await test('a character without a key is rejected', () => {
   assert.deepEqual(strokesFor('×'), { ok: false, code: 'CARACTER_SIN_TECLA' })
 })

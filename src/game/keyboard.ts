@@ -50,6 +50,16 @@ const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
   ['ç', { code: 'Backslash', finger: 'D5' }],
   [' ', { code: 'Space', finger: 'D1' }],
   ['¡', { code: 'Equal', finger: 'D5' }],
+  ['1', { code: 'Digit1', finger: 'I5' }],
+  ['2', { code: 'Digit2', finger: 'I4' }],
+  ['3', { code: 'Digit3', finger: 'I3' }],
+  ['4', { code: 'Digit4', finger: 'I2' }],
+  ['5', { code: 'Digit5', finger: 'I2' }],
+  ['6', { code: 'Digit6', finger: 'I2' }],
+  ['7', { code: 'Digit7', finger: 'D2' }],
+  ['8', { code: 'Digit8', finger: 'D3' }],
+  ['9', { code: 'Digit9', finger: 'D4' }],
+  ['0', { code: 'Digit0', finger: 'D5' }],
 ])
 
 /** Symbols typed with Shift and a key, by the key pressed together with Shift. */
@@ -57,6 +67,7 @@ const SHIFTED_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
   ['¿', { code: 'Equal', finger: 'D5' }],
   ['?', { code: 'Minus', finger: 'D5' }],
   ['!', { code: 'Digit1', finger: 'I5' }],
+  ['=', { code: 'Digit0', finger: 'D5' }],
 ])
 
 /** How a character is typed on the Spanish (ISO) keyboard. */
