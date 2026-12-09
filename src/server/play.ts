@@ -1,11 +1,11 @@
 // Use cases of a profile's games: saving a finished game and reading its progress.
 import { openLevels, recordLevel } from '../game/progress.ts'
 import { computeResult, updateBestStars } from '../game/result.ts'
-import { mergeTallies, type CharTally } from '../game/tally.ts'
 import type { Backend } from './backend.ts'
 import { rejectWithoutSession } from './data-error.ts'
 import type { FinishGameCode, GamePlay, GameSaved, Outcome, ProfileProgress, ReadCode } from './model.ts'
 import { findOwnProfile } from './own-profile.ts'
+import { saveGameTallies } from './profile-tallies.ts'
 
 interface StoredGame {
   readonly level: string
@@ -69,18 +69,9 @@ export async function finishGame(backend: Backend, profileId: string, play: Game
     .select('id')
     .single()
   if (inserted.error !== null) return rejectWithoutSession('saving the game', inserted.error)
-  const saved = await saveTallies(backend, profileId, inserted.data.id, play.tallies)
+  const saved = await saveGameTallies(backend, profileId, inserted.data.id, play.tallies)
   if (!saved.ok) return saved
   return { ok: true, value: { accuracy: result.accuracy, stars: result.stars, passed: result.passed } }
-}
-
-/** Saves the hits and misses per character of a saved game, one row per character. */
-async function saveTallies(backend: Backend, profileId: string, gameId: string, tallies: readonly CharTally[]): Promise<Outcome<null, 'SIN_SESION'>> {
-  const rows = mergeTallies(tallies).map((tally) => ({ profile_id: profileId, game_id: gameId, char: tally.char, hits: tally.hits, misses: tally.misses }))
-  if (rows.length === 0) return { ok: true, value: null }
-  const inserted = await backend.from('game_tallies').insert(rows)
-  if (inserted.error !== null) return rejectWithoutSession('saving the tallies', inserted.error)
-  return { ok: true, value: null }
 }
 
 /** The levels open to a profile and its best stars in each level played. */
