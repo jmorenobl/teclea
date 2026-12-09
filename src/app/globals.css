@@ -153,3 +153,34 @@ input[type='email'], input[type='password'], input[type='text'], input[type='num
 .figures { gap: 2.5rem; margin: 0; }
 .figures dt { color: var(--ink-soft); font-weight: 700; }
 .figures dd { margin: 0; font-size: 1.8rem; font-weight: 800; }
+
+/* Familia, mapa y panel. */
+.page.wide { max-width: 60rem; }
+.profiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.avatar { font-size: 2.6rem; line-height: 1; }
+.alias { font-size: 1.4rem; }
+details summary { cursor: pointer; font-weight: 700; color: var(--primary); }
+.settings { margin-top: 0.75rem; }
+.avatars { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.avatars legend { font-weight: 700; margin-bottom: 0.35rem; }
+.avatar-choice { display: grid !important; justify-items: center; gap: 0.1rem !important; font-weight: 400 !important; border: 2px solid var(--line); border-radius: 12px; padding: 0.4rem 0.6rem; cursor: pointer; min-width: 5.2rem; }
+.avatar-choice span[aria-hidden] { font-size: 2rem; }
+.avatar-choice:has(input:checked) { border-color: var(--primary); background: #eef2ff; }
+.avatar-choice input { position: absolute; opacity: 0; }
+.avatar-choice:has(input:focus-visible) { outline: 4px solid var(--focus); outline-offset: 2px; }
+.streak { font-size: 1.2rem; margin: 0; }
+.world h2 { margin: 0; }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.level { border: 2px solid var(--line); border-radius: 12px; padding: 0.6rem 0.8rem; display: grid; gap: 0.2rem; font-weight: 700; }
+.level a { font-size: 1.15rem; }
+.level.boss { border-color: var(--accent); }
+.level.locked { color: var(--ink-soft); background: #f3efe6; }
+.level-stars { color: #a86a00; letter-spacing: 0.1em; }
+.bars { width: 100%; border-collapse: collapse; }
+.bars th { text-align: left; font-weight: 700; padding: 0.3rem 0.8rem 0.3rem 0; white-space: nowrap; width: 1%; }
+.bars td { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; }
+.bar { display: inline-block; height: 1.2rem; min-width: 2px; background: var(--primary); border-radius: 4px; max-width: 75%; }
+.weeks { border-collapse: collapse; width: 100%; }
+.weeks th, .weeks td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--line); }
+.keys { display: flex; gap: 0.6rem; margin: 0; }
+.keys kbd { font-family: var(--font-mono), ui-monospace, monospace; font-size: 1.6rem; border: 2px solid var(--ink); border-radius: 8px; padding: 0.1rem 0.6rem; background: var(--surface); }

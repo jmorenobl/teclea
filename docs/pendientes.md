@@ -16,6 +16,7 @@ comprueba. Se va tachando al probarlo.
 | Colores de los dedos | Lila (pulgar), azul (índice), verde (corazón), amarillo (anular), rosa (meñique), los mismos en las dos manos | `src/app/globals.css` |
 | Texto del consentimiento | Una frase propuesta (versión `2026-12`): que lo revise la persona antes de abrirlo a familias reales | `src/i18n/messages/es.ts` (`family.consent`) |
 | Avatares | 8 animales con su emoji, del conjunto fijo del núcleo | `src/ui/` |
+| Demostración compartida | Una sola familia para todo el jurado; cada entrada la vuelve a sembrar, así que dos personas que entran a la vez se borran lo jugado (y a la primera le sale «no existe» al abrir a Leo). Para el concurso basta; si molesta, una familia de demostración por visitante | `src/server/demo.ts` |
 | Sonidos | Tonos cortos generados con Web Audio | `src/ui/sound.ts` |
 
 ## Comprobaciones a mano
@@ -31,4 +32,5 @@ En el ordenador de casa (Linux, teclado español), en Chromium y en Firefox:
 - [ ] El sonido se apaga y sigue apagado al volver a entrar.
 - [ ] Con «reducir movimiento» del sistema, no hay animaciones.
 - [ ] Instalada como app: se abre a pantalla completa y con su icono.
+- [ ] En Firefox con lector de pantalla (Orca), el mapa de niveles se recorre por mundos sin que se cierre la pestaña. En el Firefox de Playwright, buscar una sección por su rol y nombre y pasar axe después tumba la página; los tests la buscan por su encabezado.
 - [ ] Lucía entiende sin ayuda qué dedo toca (color y nombre del dedo).

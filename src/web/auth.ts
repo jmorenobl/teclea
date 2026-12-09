@@ -2,6 +2,7 @@
 // servidor. La autorización la hace la base (RLS) con el JWT de esa sesión.
 import { createServerAuth } from '@aws-amplifygen3/auth-js/server'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { backendConfigFromEnv, sessionClient, userClient, type Backend, type BackendConfig } from '../server/backend.ts'
 import { SESSION_COOKIE_NAMES, sessionCookieFrom } from './session-cookie.ts'
 
@@ -17,12 +18,22 @@ function config(): BackendConfig {
 
 /** The signed-in adult of this request, or null. */
 export async function currentAdult(): Promise<Adult | null> {
+  // The cookies first: they make the page dynamic, so a build without the backend's variables
+  // never renders it ahead of time.
+  const jar = await cookies()
   const backendConfig = config()
-  const auth = createServerAuth({ baseUrl: `${backendConfig.url}/auth`, publishableKey: backendConfig.publishableKey, cookies: await cookies() })
+  const auth = createServerAuth({ baseUrl: `${backendConfig.url}/auth`, publishableKey: backendConfig.publishableKey, cookies: jar })
   const { data, error } = await auth.getSession()
   const session = data.session
   if (error !== null || session === null) return null
   return { id: session.user.id, email: session.user.email ?? '', backend: sessionClient(backendConfig, session.access_token) }
+}
+
+/** The signed-in adult, or a redirect to sign in. */
+export async function requireAdult(lang: string): Promise<Adult> {
+  const adult = await currentAdult()
+  if (adult === null) redirect(`/${lang}/entrar`)
+  return adult
 }
 
 export type AuthFailure = 'INVALID_CREDENTIALS' | 'EMAIL_NOT_VERIFIED' | 'UNAVAILABLE'

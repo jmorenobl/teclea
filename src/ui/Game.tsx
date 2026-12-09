@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { computeResult, computeSpeed, isLevelPassed } from '../game/index.ts'
 import type { Messages } from '../i18n/messages.ts'
 import { FINGERS, nextStrokes } from './fingers.ts'
@@ -60,7 +60,9 @@ function useCues(state: Typing, sound: Sound | null) {
 const KEEP_FROM_BROWSER = new Set([' ', "'", '/', 'Backspace'])
 
 export function Game(props: GameProps) {
-  const { text, tallies, speedTarget, t } = props
+  const { tallies, speedTarget, t } = props
+  // The text the game started with: a new render of the page never changes it under the player.
+  const [text] = useState(props.text)
   const typing = useTyping(text, tallies)
   const { state } = typing
   const [sound, setSoundOn] = useSound()

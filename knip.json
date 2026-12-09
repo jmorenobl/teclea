@@ -6,7 +6,7 @@
     "e2e/**/*.e2e.ts"
   ],
   "project": [
-    "src/**/*.ts",
+    "src/**/*.{ts,tsx}",
     "acceptance/**/*.ts",
     "e2e/**/*.ts"
   ],

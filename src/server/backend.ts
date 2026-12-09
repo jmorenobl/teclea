@@ -33,9 +33,12 @@ export function backendConfigFromEnv(env: Readonly<Record<string, string | undef
   return { url: url.replace(/\/+$/, ''), publishableKey }
 }
 
-/** A client that acts as whoever signs in through `client.auth.signIn.email`; anonymous until then. */
-export function userClient(config: BackendConfig): Backend {
-  return createClient<Database>(config.url, config.publishableKey)
+/**
+ * A client that acts as whoever signs in through `client.auth.signIn.email`; anonymous until then.
+ * `transport` replaces fetch underneath (the web uses it to keep the sign-in's session cookie).
+ */
+export function userClient(config: BackendConfig, transport?: typeof fetch): Backend {
+  return createClient<Database>(config.url, config.publishableKey, transport === undefined ? {} : { global: { fetch: transport } })
 }
 
 /** Acts as the adult whose JWT the session gives (the web reads it from the session cookie). */
