@@ -38,7 +38,7 @@ function summarize(games: readonly StoredGame[]): PlayedLevels {
  * Whether the profile belongs to the signed-in adult's family. Row level security hides
  * the profiles of other families, so one of another family reads as not found.
  */
-async function findOwnProfile(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
+export async function findOwnProfile(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
   const found = await backend.from('profiles').select('id').eq('id', profileId).maybeSingle()
   if (found.error !== null) {
     if (found.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }

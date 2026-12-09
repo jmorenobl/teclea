@@ -23,3 +23,25 @@ export function previousDay(date: string): string {
   if (month > 1) return formatDate(year, month - 1, daysInMonth(year, month - 1))
   return formatDate(year - 1, 12, 31)
 }
+
+/** The calendar day after a local date (YYYY-MM-DD), without touching the clock. */
+function nextDay(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  if (year === undefined || month === undefined || day === undefined) return date
+  if (day < daysInMonth(year, month)) return formatDate(year, month, day + 1)
+  if (month < 12) return formatDate(year, month + 1, 1)
+  return formatDate(year + 1, 1, 1)
+}
+
+/** Every local date from `from` to `to`, both included; empty when `to` comes before `from`. */
+export function daysBetween(from: string, to: string): readonly string[] {
+  const days: string[] = []
+  let day = from
+  while (day <= to) {
+    days.push(day)
+    const next = nextDay(day)
+    if (next === day) break
+    day = next
+  }
+  return days
+}
