@@ -5,7 +5,7 @@ import { weakKeys } from '../game/review.ts'
 import { weeklyStats } from '../game/weekly.ts'
 import type { Backend } from './backend.ts'
 import type { DayMinutes, DayRange, Outcome, ReadCode, WeekStats } from './model.ts'
-import { passedLevels } from './play.ts'
+import { ownPlayedLevels } from './played-levels.ts'
 import { readProfileGames } from './profile-games.ts'
 import { readProfileTallies } from './profile-tallies.ts'
 
@@ -32,7 +32,7 @@ export async function hardestKeys(backend: Backend, profileId: string): Promise<
 
 /** The level the profile is on: the last one open. */
 export async function currentLevel(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
-  const passed = await passedLevels(backend, profileId)
-  if (!passed.ok) return passed
-  return { ok: true, value: levelOn(passed.value) }
+  const played = await ownPlayedLevels(backend, profileId)
+  if (!played.ok) return played
+  return { ok: true, value: levelOn(played.value.passed) }
 }
