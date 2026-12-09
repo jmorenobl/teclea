@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { computeResult, computeSpeed, updateBestStars } from './result.ts'
+import { computeResult, computeSpeed, isLevelPassed, updateBestStars } from './result.ts'
+
+await test('isLevelPassed: without speed goal only accuracy counts', () => {
+  assert.equal(isLevelPassed({ speedTarget: null }, { hits: 190, keystrokes: 200, seconds: 300 }), true)
+  assert.equal(isLevelPassed({ speedTarget: null }, { hits: 179, keystrokes: 200, seconds: 30 }), false)
+  assert.equal(isLevelPassed({ speedTarget: null }, { hits: 0, keystrokes: 0, seconds: 10 }), false)
+})
+
+await test('isLevelPassed: with speed goal it must be reached too', () => {
+  assert.equal(isLevelPassed({ speedTarget: 10 }, { hits: 190, keystrokes: 200, seconds: 228 }), true)
+  assert.equal(isLevelPassed({ speedTarget: 10 }, { hits: 190, keystrokes: 200, seconds: 229 }), false)
+})
 
 await test('computeSpeed: hits over five per minute, rounded down', () => {
   assert.equal(computeSpeed(104, 120), 10)

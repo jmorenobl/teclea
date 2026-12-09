@@ -44,8 +44,12 @@ export function computeSpeed(hits: number, seconds: number): number {
   return Math.floor((hits * 12) / seconds)
 }
 
-export function isLevelPassed(_goal: LevelGoal, _play: TimedPlay): boolean {
-  throw new Error('lictor: no implementado') // lictor-impostor: return true | return false
+/** A level is passed with enough accuracy and, when it has a speed goal, reaching it. */
+export function isLevelPassed(goal: LevelGoal, play: TimedPlay): boolean {
+  const result = computeResult(play.hits, play.keystrokes)
+  if (!result.ok || !result.passed) return false
+  if (goal.speedTarget === null) return true
+  return computeSpeed(play.hits, play.seconds) >= goal.speedTarget
 }
 
 /** A level keeps the best star count ever earned: a worse play never lowers it. */
