@@ -60,6 +60,28 @@ function shuffle(words: string[], random: () => number): string[] {
   return words
 }
 
+/** Splits words into those carrying a weak key and the plain rest, in one pass. */
+function splitByWeakKeys(
+  words: readonly string[],
+  weak: readonly string[],
+): { withWeak: string[]; plain: string[] } {
+  const withWeak: string[] = []
+  const plain: string[] = []
+  for (const word of words) {
+    const target = weak.some((char) => word.includes(char)) ? withWeak : plain
+    target.push(word)
+  }
+  return { withWeak, plain }
+}
+
+/** How many of count words carry a weak key, given which kinds the level has. */
+function weakWordCount(count: number, hasWeak: boolean, hasPlain: boolean): number {
+  if (!hasPlain) {
+    return count
+  }
+  return hasWeak ? Math.floor(count / 2) : 0
+}
+
 /**
  * Words for the next game; random returns a number in [0, 1).
  * Half of them (rounded down) carry a weak key and the rest do not; when the
@@ -71,12 +93,8 @@ export function pickWords(
   count: number,
   random: () => number,
 ): readonly string[] {
-  const withWeak = words.filter((word) => weak.some((char) => word.includes(char)))
-  const plain = words.filter((word) => !withWeak.includes(word))
-  let weakCount = withWeak.length === 0 ? 0 : Math.floor(count / 2)
-  if (plain.length === 0) {
-    weakCount = count
-  }
+  const { withWeak, plain } = splitByWeakKeys(words, weak)
+  const weakCount = weakWordCount(count, withWeak.length > 0, plain.length > 0)
   const picked = [...draw(withWeak, weakCount, random), ...draw(plain, count - weakCount, random)]
   return shuffle(picked, random)
 }
