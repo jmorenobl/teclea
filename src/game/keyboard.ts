@@ -17,6 +17,16 @@ interface Strokes {
 
 /** Characters typed with a single key press, without modifiers. */
 const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
+  ['q', { code: 'KeyQ', finger: 'I5' }],
+  ['w', { code: 'KeyW', finger: 'I4' }],
+  ['e', { code: 'KeyE', finger: 'I3' }],
+  ['r', { code: 'KeyR', finger: 'I2' }],
+  ['t', { code: 'KeyT', finger: 'I2' }],
+  ['y', { code: 'KeyY', finger: 'D2' }],
+  ['u', { code: 'KeyU', finger: 'D2' }],
+  ['i', { code: 'KeyI', finger: 'D3' }],
+  ['o', { code: 'KeyO', finger: 'D4' }],
+  ['p', { code: 'KeyP', finger: 'D5' }],
   ['a', { code: 'KeyA', finger: 'I5' }],
   ['s', { code: 'KeyS', finger: 'I4' }],
   ['d', { code: 'KeyD', finger: 'I3' }],
@@ -27,6 +37,17 @@ const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
   ['k', { code: 'KeyK', finger: 'D3' }],
   ['l', { code: 'KeyL', finger: 'D4' }],
   ['ñ', { code: 'Semicolon', finger: 'D5' }],
+  ['z', { code: 'KeyZ', finger: 'I5' }],
+  ['x', { code: 'KeyX', finger: 'I4' }],
+  ['c', { code: 'KeyC', finger: 'I3' }],
+  ['v', { code: 'KeyV', finger: 'I2' }],
+  ['b', { code: 'KeyB', finger: 'I2' }],
+  ['n', { code: 'KeyN', finger: 'D2' }],
+  ['m', { code: 'KeyM', finger: 'D2' }],
+  [',', { code: 'Comma', finger: 'D3' }],
+  ['.', { code: 'Period', finger: 'D4' }],
+  ['-', { code: 'Slash', finger: 'D5' }],
+  ['ç', { code: 'Backslash', finger: 'D5' }],
   [' ', { code: 'Space', finger: 'D1' }],
 ])
 
