@@ -66,8 +66,19 @@ export async function deleteProfile(backend: Backend, profileId: string): Promis
 }
 
 /** Sets how many minutes a day a profile may play; null removes the limit. */
-export function setDailyLimit(_backend: Backend, _profileId: string, _minutes: number | null): Promise<Outcome<Profile, ReadCode>> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return Promise.resolve({ ok: true, value: { id: 'a', alias: 'a', avatar: 'a', dailyLimitMinutes: 1 } }) | return Promise.resolve({ ok: false, code: 'PERFIL_NO_ENCONTRADO' })
+export async function setDailyLimit(backend: Backend, profileId: string, minutes: number | null): Promise<Outcome<Profile, ReadCode>> {
+  const updated = await backend
+    .from('profiles')
+    .update({ daily_limit_minutes: minutes })
+    .eq('id', profileId)
+    .select(PROFILE_COLUMNS)
+  if (updated.error !== null) {
+    if (updated.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
+    return rejectWithoutSession('setting the daily limit', updated.error)
+  }
+  const row = updated.data.at(0)
+  if (row === undefined) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
+  return { ok: true, value: toProfile(row) }
 }
 
 /** Everything stored about the signed-in adult's family. */
