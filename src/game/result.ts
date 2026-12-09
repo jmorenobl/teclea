@@ -19,8 +19,22 @@ interface LevelGoal {
   readonly speedTarget: number | null
 }
 
-export function computeResult(_hits: number, _keystrokes: number): GameResult | Rejection<'PARTIDA_VACIA'> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return { ok: true, accuracy: 1, passed: true, stars: 1 } | return { ok: true, accuracy: 2, passed: false, stars: 2 }
+const PASS_ACCURACY = 90
+const TWO_STARS_ACCURACY = 93
+const THREE_STARS_ACCURACY = 97
+
+function starsFor(accuracy: number): number {
+  if (accuracy >= THREE_STARS_ACCURACY) return 3
+  if (accuracy >= TWO_STARS_ACCURACY) return 2
+  if (accuracy >= PASS_ACCURACY) return 1
+  return 0
+}
+
+export function computeResult(hits: number, keystrokes: number): GameResult | Rejection<'PARTIDA_VACIA'> {
+  if (keystrokes <= 0) return { ok: false, code: 'PARTIDA_VACIA' }
+  // Integer arithmetic first so the floor is exact (no 0.1-style float drift).
+  const accuracy = Math.floor((hits * 100) / keystrokes)
+  return { ok: true, accuracy, passed: accuracy >= PASS_ACCURACY, stars: starsFor(accuracy) }
 }
 
 /** Speed shown to the player: hits / 5 per minute, rounded down. */
