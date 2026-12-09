@@ -17,3 +17,13 @@ export function recordPress(tallies: readonly CharTally[], char: string, hit: bo
   }
   return tallies.map((tally) => (tally.char === char ? add(tally) : tally))
 }
+
+/** Adds up the tallies of the same character, keeping the order each character first appears. */
+export function mergeTallies(tallies: readonly CharTally[]): readonly CharTally[] {
+  const merged = new Map<string, CharTally>()
+  for (const tally of tallies) {
+    const current = merged.get(tally.char) ?? { char: tally.char, hits: 0, misses: 0 }
+    merged.set(tally.char, { char: tally.char, hits: current.hits + tally.hits, misses: current.misses + tally.misses })
+  }
+  return [...merged.values()]
+}

@@ -11,6 +11,51 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      game_tallies: {
+        Row: {
+          char: string
+          game_id: string
+          hits: number
+          id: string
+          misses: number
+          owner_id: string
+          profile_id: string
+        }
+        Insert: {
+          char: string
+          game_id: string
+          hits: number
+          id?: string
+          misses: number
+          owner_id?: string
+          profile_id: string
+        }
+        Update: {
+          char?: string
+          game_id?: string
+          hits?: number
+          id?: string
+          misses?: number
+          owner_id?: string
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_tallies_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_tallies_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       games: {
         Row: {
           hits: number
