@@ -79,6 +79,20 @@ Revisión antes de integrar:
 
 Integrado en main (bc373af) y la migración después (6428770); `lictor check` en verde con los 9 controles.
 
+## 2026-12-09 — Fase 3: pantallas y juego, a mano
+
+Lo que no construye Lictor: teclado ISO-ES en SVG con un color y un nombre por dedo (los dedos de cada tecla salen de `strokesFor`, no de una segunda tabla), la partida, el sonido con Web Audio (desactivable, guardado solo en el navegador), el personaje provisional, los niveles de los mundos 1 a 3 como datos, la familia, el mapa, el panel y la entrada a la demostración. e2e con Playwright en Chromium y Firefox, con axe (WCAG 2.2 AA) en cada pantalla: 15 tests.
+
+Lo que salió al probar en el navegador, que ningún escenario veía:
+
+- **knip no leía los `.tsx`.** `project` en `knip.json` decía `src/**/*.ts`: los componentes quedaban fuera y lo que importaban parecía sin usar (o al revés: código muerto en un `.tsx` no se habría visto). Desde la fase 0. Ahora `src/**/*.{ts,tsx}`.
+- **El texto de la partida cambiaba mientras se escribía.** La página elegía las palabras con `Math.random()` y Next la renderiza más de una vez por visita (y otra al guardar, por el `revalidatePath`): la partida terminada volvía a parecer a medias con otras palabras. Ahora las palabras salen de una semilla (perfil, nivel y partidas jugadas), el guardado no revalida nada y la partida se queda con el texto con que empezó.
+- **Build sin las variables del backend:** Next prerenderizaba `/familia` porque se leía la configuración antes que las cookies. Primero las cookies.
+- **El Firefox de Playwright se cae** (`Page crashed`) si se busca una sección por rol y nombre y después pasa axe. Solo en el navegador de pruebas; los tests buscan los mundos por su encabezado y queda una comprobación a mano con Orca en `docs/pendientes.md`.
+- **La demostración es una sola familia:** dos navegadores que entran a la vez se borran lo jugado. En los e2e corre en uno; para el jurado, apuntado en pendientes.
+
+Lo provisional (personaje, mundo, palabras, avatares, texto del consentimiento) y las comprobaciones a mano (tecla muerta real en Chromium y Firefox, foco, sonido, movimiento reducido, PWA) están en `docs/pendientes.md`.
+
 ## Fricciones con Lictor
 
 Lo que costó, confundió o hubo que averiguar fuera de la skill, para mejorar Lictor. Cada una: qué pasó, cómo se salió y qué propondría. Se añaden según aparecen.
