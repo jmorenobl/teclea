@@ -38,7 +38,7 @@
       1
     ],
     "agent_select": "'--test-name-pattern=^{scenario} '",
-    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Los parámetros de un stub empiezan por _ (`_text`): el lint ignora así los que aún no se usan; al implementar la función se les quita el _. Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
+    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Los parámetros de un stub empiezan por _ (`_text`): el lint ignora así los que aún no se usan; al implementar la función se les quita el _. El commit del driver pasa el lint (typescript-eslint strictTypeChecked): sin `...` sobre un string (Array.from) ni números sin String() en plantillas. Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
   },
   "controls": [
     {
@@ -50,7 +50,6 @@
     {
       "id": "lint",
       "level": "L1",
-      "driver": false,
       "report": "exit-code",
       "run": "sh -c 'ln -sfn \"$LNM\" node_modules && exec node_modules/.bin/eslint .'"
     },
