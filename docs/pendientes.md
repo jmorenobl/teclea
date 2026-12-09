@@ -14,6 +14,8 @@ comprueba. Se va tachando al probarlo.
 | Palabras por partida | 12 en los niveles, 16 en el jefe | `src/content/levels.ts` |
 | Mundos 4 a 6 | Sin contenido: el progreso los conoce, pero no tienen palabras | `src/content/levels.ts` |
 | Colores de los dedos | Lila (pulgar), azul (índice), verde (corazón), amarillo (anular), rosa (meñique), los mismos en las dos manos | `src/app/globals.css` |
+| Texto del consentimiento | Una frase propuesta (versión `2026-12`): que lo revise la persona antes de abrirlo a familias reales | `src/i18n/messages/es.ts` (`family.consent`) |
+| Avatares | 8 animales con su emoji, del conjunto fijo del núcleo | `src/ui/` |
 | Sonidos | Tonos cortos generados con Web Audio | `src/ui/sound.ts` |
 
 ## Comprobaciones a mano
