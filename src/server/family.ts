@@ -84,6 +84,27 @@ export async function exportFamilyData(backend: Backend): Promise<Outcome<Family
     textVersion: row.consent_version,
     givenAt: row.consent_given_at,
   }))
-  // The games table holds no game data yet (no use case stores a game), so there is none to download.
-  return { ok: true, value: { profiles, games: [], consents } }
+  const games = await familyGames(backend)
+  if (!games.ok) return games
+  return { ok: true, value: { profiles, games: games.value, consents } }
+}
+
+/** Every stored game of the signed-in adult's family, oldest first. */
+async function familyGames(backend: Backend): Promise<Outcome<FamilyData['games'], 'SIN_SESION'>> {
+  const listed = await backend
+    .from('games')
+    .select('profile_id, level, hits, keystrokes, seconds, played_on, played_at')
+    .order('played_at')
+    .order('id')
+  if (listed.error !== null) return rejectWithoutSession('reading the family games', listed.error)
+  const games = listed.data.map((row) => ({
+    profileId: row.profile_id,
+    level: row.level,
+    hits: row.hits,
+    keystrokes: row.keystrokes,
+    seconds: row.seconds,
+    playedOn: row.played_on,
+    playedAt: row.played_at,
+  }))
+  return { ok: true, value: games }
 }
