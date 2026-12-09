@@ -38,12 +38,45 @@ export function weakKeys(tallies: readonly CharTally[]): readonly string[] {
     .map((tally) => tally.char)
 }
 
-/** Words for the next game; random returns a number in [0, 1). */
+function randomIndex(length: number, random: () => number): number {
+  return Math.min(length - 1, Math.floor(random() * length))
+}
+
+/** Draws count words from pool, repeating when needed. */
+function draw(pool: readonly string[], count: number, random: () => number): string[] {
+  if (pool.length === 0) {
+    return []
+  }
+  return Array.from({ length: count }, () => pool[randomIndex(pool.length, random)] ?? '')
+}
+
+function shuffle(words: string[], random: () => number): string[] {
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = randomIndex(i + 1, random)
+    const current = words[i] ?? ''
+    words[i] = words[j] ?? ''
+    words[j] = current
+  }
+  return words
+}
+
+/**
+ * Words for the next game; random returns a number in [0, 1).
+ * Half of them (rounded down) carry a weak key and the rest do not; when the
+ * level lacks words of one kind, the other kind fills the game.
+ */
 export function pickWords(
-  _words: readonly string[],
-  _weak: readonly string[],
-  _count: number,
-  _random: () => number,
+  words: readonly string[],
+  weak: readonly string[],
+  count: number,
+  random: () => number,
 ): readonly string[] {
-  throw new Error('lictor: no implementado') // lictor-impostor: return ['a'] | return ['a', 'b']
+  const withWeak = words.filter((word) => weak.some((char) => word.includes(char)))
+  const plain = words.filter((word) => !withWeak.includes(word))
+  let weakCount = withWeak.length === 0 ? 0 : Math.floor(count / 2)
+  if (plain.length === 0) {
+    weakCount = count
+  }
+  const picked = [...draw(withWeak, weakCount, random), ...draw(plain, count - weakCount, random)]
+  return shuffle(picked, random)
 }
