@@ -4,9 +4,7 @@ import { computeResult, updateBestStars } from '../game/result.ts'
 import type { Backend } from './backend.ts'
 import { rejectWithoutSession } from './data-error.ts'
 import type { FinishGameCode, GamePlay, GameSaved, Outcome, ProfileProgress, ReadCode } from './model.ts'
-
-/** Postgres code for a value that is not a valid uuid: no profile can have that id. */
-const INVALID_TEXT_REPRESENTATION = '22P02'
+import { findOwnProfile } from './own-profile.ts'
 
 interface StoredGame {
   readonly level: string
@@ -32,20 +30,6 @@ function summarize(games: readonly StoredGame[]): PlayedLevels {
     best.set(game.level, updateBestStars(best.get(game.level) ?? 0, result.stars))
   }
   return { passed: [...passed], best }
-}
-
-/**
- * Whether the profile belongs to the signed-in adult's family. Row level security hides
- * the profiles of other families, so one of another family reads as not found.
- */
-export async function findOwnProfile(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
-  const found = await backend.from('profiles').select('id').eq('id', profileId).maybeSingle()
-  if (found.error !== null) {
-    if (found.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-    return rejectWithoutSession('reading the profile', found.error)
-  }
-  if (found.data === null) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-  return { ok: true, value: found.data.id }
 }
 
 /** The levels a profile's stored games add up to. */

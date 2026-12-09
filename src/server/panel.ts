@@ -3,7 +3,7 @@ import { dailyMinutes } from '../game/practice.ts'
 import type { Backend } from './backend.ts'
 import { rejectWithoutSession } from './data-error.ts'
 import type { DayMinutes, DayRange, Outcome, ReadCode, WeekStats } from './model.ts'
-import { findOwnProfile } from './play.ts'
+import { findOwnProfile } from './own-profile.ts'
 
 /** Minutes played each day of the range (seconds added up, rounded down), days without games too. */
 export async function practiceMinutes(backend: Backend, profileId: string, days: DayRange): Promise<Outcome<readonly DayMinutes[], ReadCode>> {

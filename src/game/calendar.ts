@@ -15,22 +15,31 @@ function formatDate(year: number, month: number, day: number): string {
   return `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`
 }
 
-/** The calendar day before a local date (YYYY-MM-DD), without touching the clock. */
-export function previousDay(date: string): string {
+type DayStep = (year: number, month: number, day: number) => string
+
+/** Applies a step to the parts of a local date (YYYY-MM-DD); a date that does not parse stays as it is. */
+function stepDate(date: string, step: DayStep): string {
   const [year, month, day] = date.split('-').map(Number)
   if (year === undefined || month === undefined || day === undefined) return date
-  if (day > 1) return formatDate(year, month, day - 1)
-  if (month > 1) return formatDate(year, month - 1, daysInMonth(year, month - 1))
-  return formatDate(year - 1, 12, 31)
+  return step(year, month, day)
+}
+
+/** The calendar day before a local date (YYYY-MM-DD), without touching the clock. */
+export function previousDay(date: string): string {
+  return stepDate(date, (year, month, day) => {
+    if (day > 1) return formatDate(year, month, day - 1)
+    if (month > 1) return formatDate(year, month - 1, daysInMonth(year, month - 1))
+    return formatDate(year - 1, 12, 31)
+  })
 }
 
 /** The calendar day after a local date (YYYY-MM-DD), without touching the clock. */
 function nextDay(date: string): string {
-  const [year, month, day] = date.split('-').map(Number)
-  if (year === undefined || month === undefined || day === undefined) return date
-  if (day < daysInMonth(year, month)) return formatDate(year, month, day + 1)
-  if (month < 12) return formatDate(year, month + 1, 1)
-  return formatDate(year + 1, 1, 1)
+  return stepDate(date, (year, month, day) => {
+    if (day < daysInMonth(year, month)) return formatDate(year, month, day + 1)
+    if (month < 12) return formatDate(year, month + 1, 1)
+    return formatDate(year + 1, 1, 1)
+  })
 }
 
 /** Every local date from `from` to `to`, both included; empty when `to` comes before `from`. */
