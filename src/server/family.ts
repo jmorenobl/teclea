@@ -4,12 +4,10 @@ import type { Backend } from './backend.ts'
 import { rejectWithoutSession } from './data-error.ts'
 import { CONSENT_COLUMNS, familyGames, toConsent } from './family-data.ts'
 import type { CreateProfileCode, FamilyData, NewProfile, Outcome, Profile, ReadCode } from './model.ts'
+import { matchedProfile } from './profile-match.ts'
 
 /** How many profiles a family may have. */
 const MAX_PROFILES = 6
-
-/** Postgres code for a value that is not a valid uuid: no profile can have that id. */
-const INVALID_TEXT_REPRESENTATION = '22P02'
 
 /** The columns a Profile is read from. */
 const PROFILE_COLUMNS = 'id, alias, avatar, daily_limit_minutes'
@@ -56,13 +54,8 @@ export async function listProfiles(backend: Backend): Promise<Outcome<readonly P
 export async function deleteProfile(backend: Backend, profileId: string): Promise<Outcome<string, ReadCode>> {
   // Games go with the profile through the foreign key's on delete cascade.
   const deleted = await backend.from('profiles').delete().eq('id', profileId).select('id')
-  if (deleted.error !== null) {
-    if (deleted.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-    return rejectWithoutSession('deleting the profile', deleted.error)
-  }
-  const row = deleted.data.at(0)
-  if (row === undefined) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-  return { ok: true, value: row.id }
+  const row = matchedProfile('deleting the profile', deleted)
+  return row.ok ? { ok: true, value: row.value.id } : row
 }
 
 /** Sets how many minutes a day a profile may play; null removes the limit. */
@@ -72,13 +65,8 @@ export async function setDailyLimit(backend: Backend, profileId: string, minutes
     .update({ daily_limit_minutes: minutes })
     .eq('id', profileId)
     .select(PROFILE_COLUMNS)
-  if (updated.error !== null) {
-    if (updated.error.code === INVALID_TEXT_REPRESENTATION) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-    return rejectWithoutSession('setting the daily limit', updated.error)
-  }
-  const row = updated.data.at(0)
-  if (row === undefined) return { ok: false, code: 'PERFIL_NO_ENCONTRADO' }
-  return { ok: true, value: toProfile(row) }
+  const row = matchedProfile('setting the daily limit', updated)
+  return row.ok ? { ok: true, value: toProfile(row.value) } : row
 }
 
 /** Everything stored about the signed-in adult's family. */
