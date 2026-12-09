@@ -41,18 +41,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "game_tallies_game_id_fkey"
-            columns: ["game_id"]
+            foreignKeyName: "game_tallies_game_same_profile_fk"
+            columns: ["game_id", "profile_id", "owner_id"]
             isOneToOne: false
             referencedRelation: "games"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "profile_id", "owner_id"]
           },
           {
-            foreignKeyName: "game_tallies_profile_id_fkey"
-            columns: ["profile_id"]
+            foreignKeyName: "game_tallies_profile_same_family_fk"
+            columns: ["profile_id", "owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "owner_id"]
           },
         ]
       }
@@ -92,11 +92,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "games_profile_fk"
-            columns: ["profile_id"]
+            foreignKeyName: "games_profile_same_family_fk"
+            columns: ["profile_id", "owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
+            referencedColumns: ["id", "owner_id"]
           },
         ]
       }
