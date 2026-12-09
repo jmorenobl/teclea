@@ -15,7 +15,26 @@ interface Strokes {
   readonly strokes: readonly Stroke[]
 }
 
+/** Characters typed with a single key press, without modifiers. */
+const SINGLE_KEYS: ReadonlyMap<string, Stroke> = new Map<string, Stroke>([
+  ['a', { code: 'KeyA', finger: 'I5' }],
+  ['s', { code: 'KeyS', finger: 'I4' }],
+  ['d', { code: 'KeyD', finger: 'I3' }],
+  ['f', { code: 'KeyF', finger: 'I2' }],
+  ['g', { code: 'KeyG', finger: 'I2' }],
+  ['h', { code: 'KeyH', finger: 'D2' }],
+  ['j', { code: 'KeyJ', finger: 'D2' }],
+  ['k', { code: 'KeyK', finger: 'D3' }],
+  ['l', { code: 'KeyL', finger: 'D4' }],
+  ['ñ', { code: 'Semicolon', finger: 'D5' }],
+  [' ', { code: 'Space', finger: 'D1' }],
+])
+
 /** How a character is typed on the Spanish (ISO) keyboard. */
-export function strokesFor(_char: string): Strokes | Rejection<'CARACTER_SIN_TECLA'> {
-  throw new Error('lictor: no implementado') // lictor-impostor: return { ok: true, strokes: [{ code: 'a', finger: 'I1' }] } | return { ok: true, strokes: [{ code: 'a', finger: 'I1' }, { code: 'b', finger: 'D2' }] }
+export function strokesFor(char: string): Strokes | Rejection<'CARACTER_SIN_TECLA'> {
+  const stroke = SINGLE_KEYS.get(char)
+  if (stroke === undefined) {
+    return { ok: false, code: 'CARACTER_SIN_TECLA' }
+  }
+  return { ok: true, strokes: [stroke] }
 }
