@@ -9,8 +9,19 @@ interface Progress {
   readonly completed: boolean
 }
 
-export function openLevels(_passed: readonly string[]): readonly string[] {
-  throw new Error('lictor: no implementado') // lictor-impostor: return ['a'] | return ['a', 'b']
+const WORLDS = ['1', '2', '3', '4', '5', '6']
+const STAGES = ['1', '2', '3', 'jefe']
+
+/** Every level, in game order. */
+const LEVELS: readonly string[] = WORLDS.flatMap((world) => STAGES.map((stage) => `${world}-${stage}`))
+
+/** A level is open when it is the first one or the level before it has been passed. */
+export function openLevels(passed: readonly string[]): readonly string[] {
+  const done = new Set(passed)
+  return LEVELS.filter((level) => {
+    const previous = LEVELS[LEVELS.indexOf(level) - 1]
+    return previous === undefined || done.has(previous)
+  })
 }
 
 export function recordLevel(
