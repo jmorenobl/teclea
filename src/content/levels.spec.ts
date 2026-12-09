@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { strokesFor } from '../game/index.ts'
 import { allowedChars, levelById, LEVELS } from './levels.ts'
 
 const IDS = ['1', '2', '3'].flatMap((world) => ['1', '2', '3', 'jefe'].map((stage) => `${world}-${stage}`))
@@ -37,4 +38,12 @@ void test('a level that has no content yet is undefined, and opens no keys', () 
   assert.equal(levelById('4-1'), undefined)
   assert.equal(allowedChars('4-1').size, 0)
   assert.equal(levelById('1-2')?.newKeys, 'hjklñ')
+})
+
+void test('every character of every level can be typed on the Spanish keyboard', () => {
+  for (const level of LEVELS) {
+    for (const char of allowedChars(level.id)) {
+      assert.equal(strokesFor(char).ok, true, `${level.id}: "${char}"`)
+    }
+  }
 })
