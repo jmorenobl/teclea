@@ -2,33 +2,21 @@
 import { dailyMinutes } from '../game/practice.ts'
 import { weeklyStats } from '../game/weekly.ts'
 import type { Backend } from './backend.ts'
-import { rejectWithoutSession } from './data-error.ts'
 import type { DayMinutes, DayRange, Outcome, ReadCode, WeekStats } from './model.ts'
-import { findOwnProfile } from './own-profile.ts'
+import { readProfileGames } from './profile-games.ts'
 
 /** Minutes played each day of the range (seconds added up, rounded down), days without games too. */
 export async function practiceMinutes(backend: Backend, profileId: string, days: DayRange): Promise<Outcome<readonly DayMinutes[], ReadCode>> {
-  const profile = await findOwnProfile(backend, profileId)
-  if (!profile.ok) return profile
-  const listed = await backend
-    .from('games')
-    .select('played_on, seconds')
-    .eq('profile_id', profileId)
-    .gte('played_on', days.from)
-    .lte('played_on', days.to)
-  if (listed.error !== null) return rejectWithoutSession('reading the games', listed.error)
-  const games = listed.data.map((row) => ({ date: row.played_on, seconds: row.seconds }))
-  return { ok: true, value: dailyMinutes(games, days.from, days.to) }
+  const games = await readProfileGames(backend, profileId, days)
+  if (!games.ok) return games
+  return { ok: true, value: dailyMinutes(games.value, days.from, days.to) }
 }
 
 /** Accuracy and speed of each week played, Monday to Sunday, oldest first. */
 export async function weeklyProgress(backend: Backend, profileId: string): Promise<Outcome<readonly WeekStats[], ReadCode>> {
-  const profile = await findOwnProfile(backend, profileId)
-  if (!profile.ok) return profile
-  const listed = await backend.from('games').select('played_on, seconds, hits, keystrokes').eq('profile_id', profileId)
-  if (listed.error !== null) return rejectWithoutSession('reading the games', listed.error)
-  const games = listed.data.map((row) => ({ date: row.played_on, seconds: row.seconds, hits: row.hits, keystrokes: row.keystrokes }))
-  return { ok: true, value: weeklyStats(games) }
+  const games = await readProfileGames(backend, profileId)
+  if (!games.ok) return games
+  return { ok: true, value: weeklyStats(games.value) }
 }
 
 /** The keys the profile finds hardest: its weak keys, worst first. */

@@ -43,11 +43,11 @@ function weekdayFromMonday(year: number, month: number, day: number): number {
 
 /** The Monday of the week (Monday to Sunday) of a local date (YYYY-MM-DD). */
 export function mondayOf(date: string): string {
-  const [year, month, day] = date.split('-').map(Number)
-  if (year === undefined || month === undefined || day === undefined) return date
-  let monday = date
-  for (let back = weekdayFromMonday(year, month, day); back > 0; back--) monday = previousDay(monday)
-  return monday
+  return stepDate(date, (year, month, day) => {
+    let monday = date
+    for (let back = weekdayFromMonday(year, month, day); back > 0; back--) monday = previousDay(monday)
+    return monday
+  })
 }
 
 /** The calendar day after a local date (YYYY-MM-DD), without touching the clock. */
