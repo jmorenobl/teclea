@@ -47,6 +47,13 @@ export default tseslint.config(
     },
   },
   {
+    // Los stubs del driver de Lictor llevan sus parámetros con _ hasta que se implementan
+    // (aprobado por la persona el 2026-12-09); un _x que sí se usa se marca, para renombrarlo.
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', reportUsedIgnorePattern: true }],
+    },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ...nextPlugin.configs['core-web-vitals'],
   },
