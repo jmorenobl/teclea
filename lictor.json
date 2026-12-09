@@ -4,7 +4,7 @@
   "backend": {
     "model": "claude-sonnet-5-5"
   },
-  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts. En las tablas de los escenarios, \" \" es un espacio. Las teclas y los dedos de una celda van separados por un espacio. Límites del código en src/ (los mide ESLint en cada intento): 250 líneas por fichero, 50 por función, complejidad cognitiva 15, 4 parámetros y 3 niveles de anidamiento; en src/game/ no se usan Date.now, new Date(), Math.random ni globales del entorno (window, document, fetch, process…). Nada en src/game/ importa de fuera de src/game/, y no se dejan exports, ficheros ni dependencias sin usar (knip).",
+  "hints": "Node 24, TypeScript estricto ejecutado con type stripping: solo sintaxis borrable (sin enum, namespace ni parameter properties); imports relativos con extensión .ts. La lógica del juego vive en src/game/: módulo puro, sin DOM, red ni dependencias; el tiempo y el azar entran como parámetros. Los tests de aceptación (acceptance/*.test.ts) importan de src/game/index.ts. Tests unitarios propios junto al código, como *.spec.ts. En las tablas de los escenarios, \" \" es un espacio. Las teclas y los dedos de una celda van separados por un espacio. Límites del código en src/ (los mide ESLint en cada intento): 250 líneas por fichero, 50 por función, complejidad cognitiva 15, 4 parámetros y 3 niveles de anidamiento; en src/game/ no se usan Date.now, new Date(), Math.random ni globales del entorno (window, document, fetch, process…). Nada en src/game/ importa de fuera de src/game/, y no se dejan exports, ficheros ni dependencias sin usar (knip). Los parámetros de una función aún sin implementar empiezan por _; al implementarla se renombran sin el _ (el lint marca un _x que se usa).",
   "paths": {
     "writable": [
       "src/game/"
@@ -38,7 +38,7 @@
       1
     ],
     "agent_select": "'--test-name-pattern=^{scenario} '",
-    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
+    "driver_hints": "Un test por escenario con node:test y node:assert/strict: test('<ID> <título>', …) en acceptance/<fichero>.test.ts, con el ID seguido de un espacio. Los stubs lanzan su error solos en su línea: throw new Error('lictor: no implementado') // lictor-impostor: return 1 | return 2 (dos valores de su tipo, ninguno su cero, nunca null). Los parámetros de un stub empiezan por _ (`_text`): el lint ignora así los que aún no se usan; al implementar la función se les quita el _. Un test que espera un error comprueba cuál (su código o su mensaje). Cada test compara con el valor del Gherkin."
   },
   "controls": [
     {

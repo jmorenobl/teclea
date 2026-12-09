@@ -34,12 +34,21 @@ const PURE_CORE = {
 }
 
 export default tseslint.config(
-  { ignores: ['node_modules/', '.lictor/', '.amplify/', '.next/', 'dist/', 'coverage/', 'next-env.d.ts'] },
+  { ignores: ['node_modules/', '.lictor/', '.amplify/', '.next/', 'dist/', 'coverage/', 'next-env.d.ts',
+    // Generado por `aws amplifygen3 local gen-types` (scripts/gen-types.sh): §7, el código generado no cuenta.
+    'src/**/*.types.ts'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+  },
+  {
+    // Los stubs del driver de Lictor llevan sus parámetros con _ hasta que se implementan
+    // (aprobado por la persona el 2026-12-09); un _x que sí se usa se marca, para renombrarlo.
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', reportUsedIgnorePattern: true }],
     },
   },
   {
