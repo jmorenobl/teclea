@@ -40,6 +40,7 @@
     "src",
     "acceptance",
     "e2e",
+    "scripts",
     "eslint.config.js",
     "playwright.config.ts",
     "next.config.ts",
