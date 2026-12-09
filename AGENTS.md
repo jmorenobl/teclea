@@ -41,6 +41,11 @@ Teclea es también el **banco de pruebas del arnés universal dentro de Lictor**
 - Los «Dado» no comprueban nada: si preparan datos, sus helpers no hacen `assert`.
 - Pasar la suite entera una vez por fase, en segundo plano: Lictor corre las suites por separado y no ve fallos que dependen del orden.
 - `lictor report` se lanza desde el worktree del run.
+- Ninguna herramienta escribe en `node_modules` durante la verificación: el entorno es compartido y Lictor lo da por manipulado (`L0-entorno`). knip compila `next.config.ts` con jiti, y por eso `verification.env` lleva `JITI_FS_CACHE=false` (F18).
+- Las claves ajenas entre tablas de una familia son compuestas con `owner_id`: la RLS oculta, pero no impide guardar filas que apunten a otra familia.
+- Una página que sortea (las palabras de la partida) usa una semilla estable por visita: Next la renderiza más de una vez. Y una acción que se llama al acabar la partida no revalida la propia página.
+- knip mira `src/**/*.{ts,tsx}`: con solo `*.ts` no ve los componentes.
+- Revisar a mano el driver sellado (que compare con los valores del escenario) y la seguridad de las migraciones antes de integrar: el nivel de prueba de `generic` no lo comprueba.
 
 ## Convenciones
 
